@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ResellerController;
@@ -55,11 +56,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/coupons/export', [CouponController::class, 'exportCsv'])->name('coupons.export');
     Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
     Route::post('/coupons/bulk', [CouponController::class, 'bulkStore'])->name('coupons.bulk');
+    Route::patch('/coupons/bulk-status', [CouponController::class, 'bulkStatus'])->name('coupons.bulk-status');
     Route::delete('/coupons/bulk-delete', [CouponController::class, 'bulkDestroy'])->name('coupons.bulk-destroy');
     Route::put('/coupons/{coupon}', [CouponController::class, 'update'])->name('coupons.update');
     Route::delete('/coupons/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
 
     Route::get('/statistics', [AdminController::class, 'statistics'])->name('statistics');
+
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::patch('/invoices/{invoice}/paid', [InvoiceController::class, 'markAsPaid'])->name('invoices.paid');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/export', [OrderController::class, 'exportCsv'])->name('orders.export');
@@ -91,6 +97,8 @@ Route::middleware(['auth', 'role:reseller'])->prefix('reseller')->name('reseller
     Route::get('/dashboard', [ResellerController::class, 'dashboard'])->name('dashboard');
     Route::get('/coupons', [ResellerController::class, 'coupons'])->name('coupons');
     Route::get('/orders', [ResellerController::class, 'orders'])->name('orders');
+    Route::get('/invoices', [ResellerController::class, 'invoices'])->name('invoices');
+    Route::get('/invoices/{invoice}', [ResellerController::class, 'showInvoice'])->name('invoices.show');
     Route::get('/profile', [ResellerController::class, 'profile'])->name('profile');
     Route::put('/profile', [ResellerController::class, 'updateProfile'])->name('profile.update');
     Route::get('/change-password', [ResellerController::class, 'changePassword'])->name('password');

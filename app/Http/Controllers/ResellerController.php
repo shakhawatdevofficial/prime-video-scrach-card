@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\ResellerInvoice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +42,13 @@ class ResellerController extends Controller
             ->take(5)
             ->get();
 
+        $unpaidAmount = ResellerInvoice::where('reseller_id', $userId)->where('status', 'unpaid')->sum('total_amount');
+        $nextDueDate = ResellerInvoice::where('reseller_id', $userId)
+            ->where('status', 'unpaid')
+            ->whereNotNull('due_date')
+            ->orderBy('due_date')
+            ->value('due_date');
+
         return view('reseller.dashboard', compact(
             'totalCoupons',
             'activeCoupons',
@@ -49,7 +57,9 @@ class ResellerController extends Controller
             'inactiveCoupons',
             'chartLabels',
             'chartOrders',
-            'recentOrders'
+            'recentOrders',
+            'unpaidAmount',
+            'nextDueDate'
         ));
     }
 
@@ -83,6 +93,33 @@ class ResellerController extends Controller
             ->paginate(10);
 
         return view('reseller.orders', compact('orders'));
+    }
+
+    /**
+     * Display invoices for the authenticated reseller.
+     */
+    public function invoices(Request $request): View
+    {
+        $invoices = ResellerInvoice::query()
+            ->where('reseller_id', $request->user()->id)
+            ->latest('id')
+            ->paginate(10);
+
+        return view('reseller.invoices', compact('invoices'));
+    }
+
+    /**
+     * Display a single invoice belonging to the authenticated reseller.
+     */
+    public function showInvoice(Request $request, ResellerInvoice $invoice): View
+    {
+        if ($invoice->reseller_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $invoice->load(['reseller:id,name,email,phone', 'coupons:id,code,status,expires_at,invoice_id']);
+
+        return view('reseller.invoice-show', compact('invoice'));
     }
 
     /**

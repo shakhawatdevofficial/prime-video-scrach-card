@@ -47,19 +47,19 @@
     }
 
     .btn-primary {
-        height: 40px;
-        padding: 0 16px;
+        height: 34px;
+        padding: 0 12px;
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
         background-color: var(--color-primary);
         color: var(--color-on-primary);
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
     }
 
     .btn-primary:hover {

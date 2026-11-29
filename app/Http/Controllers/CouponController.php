@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coupon;
+use App\Models\ResellerInvoice;
 use App\Models\User;
+use App\Notifications\ResellerInvoiceNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,7 @@ class CouponController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
         $status = $request->query('status', '');
+        $resellerId = $request->query('reseller_id', '');
 
         $coupons = Coupon::query()
             ->with('user:id,name,role')
@@ -28,6 +31,9 @@ class CouponController extends Controller
             })
             ->when(in_array($status, ['active', 'inactive', 'used', 'expired'], true), function ($query) use ($status) {
                 $query->where('status', $status);
+            })
+            ->when($resellerId !== '' && is_numeric($resellerId), function ($query) use ($resellerId) {
+                $query->where('user_id', (int) $resellerId);
             })
             ->latest('id')
             ->paginate(50)
@@ -38,7 +44,7 @@ class CouponController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.coupons.index', compact('coupons', 'users', 'search', 'status'));
+        return view('admin.coupons.index', compact('coupons', 'users', 'search', 'status', 'resellerId'));
     }
 
     /**
@@ -85,12 +91,37 @@ class CouponController extends Controller
             'expires_at' => ['nullable', 'date'],
             'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
             'user_id' => ['required', 'exists:users,id'],
+            'total_amount' => ['nullable', 'numeric', 'min:0'],
+            'payment_status' => ['nullable', Rule::in(['paid', 'unpaid'])],
+            'credit_days' => ['nullable', Rule::in([0, 15, 30])],
         ]);
 
         $amount = (int) $validated['amount'];
         $now = now();
+        $assignedUser = User::find($validated['user_id']);
 
-        DB::transaction(function () use ($amount, $validated, $now) {
+        DB::transaction(function () use ($amount, $validated, $now, $assignedUser) {
+            $invoiceId = null;
+
+            if ($assignedUser && $assignedUser->role === 'reseller') {
+                $paymentStatus = $validated['payment_status'] ?? 'unpaid';
+                $creditDays = $paymentStatus === 'paid' ? 0 : (int) ($validated['credit_days'] ?? 15);
+                $dueDate = $paymentStatus === 'paid' ? null : $now->copy()->addDays($creditDays)->toDateString();
+
+                $nextId = (ResellerInvoice::max('id') ?? 0) + 1001;
+                $invoice = ResellerInvoice::create([
+                    'invoice_number' => 'INV-' . $nextId,
+                    'reseller_id' => $assignedUser->id,
+                    'coupon_quantity' => $amount,
+                    'total_amount' => (float) ($validated['total_amount'] ?? 0),
+                    'credit_days' => $creditDays,
+                    'due_date' => $dueDate,
+                    'status' => $paymentStatus,
+                    'paid_at' => $paymentStatus === 'paid' ? $now : null,
+                ]);
+                $invoiceId = $invoice->id;
+            }
+
             $records = [];
             $generated = [];
 
@@ -107,12 +138,17 @@ class CouponController extends Controller
                     'expires_at' => $validated['expires_at'] ?? null,
                     'status' => $validated['status'],
                     'user_id' => $validated['user_id'],
+                    'invoice_id' => $invoiceId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
             }
 
             Coupon::insert($records);
+
+            if (isset($invoice) && $assignedUser) {
+                $assignedUser->notify(new ResellerInvoiceNotification($invoice));
+            }
         });
 
         return redirect()->route('admin.coupons.index')->with('status', "{$amount} coupons generated successfully.");
@@ -141,6 +177,24 @@ class CouponController extends Controller
         $count = Coupon::whereIn('id', $validated['ids'])->delete();
 
         return redirect()->route('admin.coupons.index')->with('status', "{$count} coupons deleted successfully.");
+    }
+
+    /**
+     * Update the status of multiple selected coupons in bulk.
+     */
+    public function bulkStatus(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:coupons,id'],
+            'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
+        ]);
+
+        $count = Coupon::whereIn('id', $validated['ids'])->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->route('admin.coupons.index')->with('status', "{$count} coupons updated to " . ucfirst($validated['status']) . '.');
     }
 
     /**

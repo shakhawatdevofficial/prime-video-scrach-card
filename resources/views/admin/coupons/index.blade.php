@@ -10,8 +10,21 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 18px;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .bulk-bar {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+        background-color: rgba(46, 48, 53, 0.65);
+        border: 1px solid var(--color-hairline);
     }
 
     .search-form {
@@ -72,19 +85,19 @@
     }
 
     .btn-primary {
-        height: 40px;
-        padding: 0 16px;
+        height: 34px;
+        padding: 0 12px;
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
         background-color: var(--color-primary);
         color: var(--color-on-primary);
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
     }
 
     .btn-primary:hover {
@@ -98,19 +111,19 @@
     }
 
     .btn-bulk {
-        height: 40px;
-        padding: 0 16px;
+        height: 34px;
+        padding: 0 12px;
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
         background-color: var(--color-secondary);
         color: var(--color-on-primary);
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
     }
 
     .btn-bulk:hover {
@@ -147,14 +160,14 @@
     }
 
     .btn-secondary {
-        height: 40px;
-        padding: 0 14px;
+        height: 34px;
+        padding: 0 12px;
         border: 1px solid var(--color-hairline);
-        border-radius: 10px;
+        border-radius: 8px;
         background-color: var(--color-surface);
         color: var(--color-ink);
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         text-decoration: none;
@@ -488,24 +501,29 @@
                     <option value="expired" {{ $status === 'expired' ? 'selected' : '' }}>Expired</option>
                 </select>
 
+                <select name="reseller_id" class="filter-select" onchange="this.form.submit()">
+                    <option value="">All Resellers</option>
+                    @foreach ($users->where('role', 'reseller') as $r)
+                        <option value="{{ $r->id }}" {{ (string) $resellerId === (string) $r->id ? 'selected' : '' }}>
+                            {{ $r->name }}
+                        </option>
+                    @endforeach
+                </select>
+
                 <button type="submit" class="btn-secondary">Search</button>
 
-                @if ($search !== '' || $status !== '')
+                @if ($search !== '' || $status !== '' || $resellerId !== '')
                     <a href="{{ route('admin.coupons.index') }}" class="btn-secondary">Reset</a>
                 @endif
             </form>
 
             <div class="toolbar-actions">
-                <button type="button" class="btn-danger" id="bulkDeleteBtn" style="display: none;">
-                    Delete Selected (<span id="selectedCount">0</span>)
-                </button>
-
                 <a href="{{ route('admin.coupons.export', request()->only(['search', 'status'])) }}" class="btn-secondary">
                     Export CSV
                 </a>
 
                 <button type="button" class="btn-bulk" id="openBulkModal">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3v18" />
                         <path d="M3 12h18" />
                     </svg>
@@ -513,11 +531,36 @@
                 </button>
 
                 <button type="button" class="btn-primary" id="openAddModal">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14" />
                         <path d="M12 5v14" />
                     </svg>
                     <span>Add Coupon</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="bulk-bar" id="bulkBar">
+            <span style="font-size: 13px; font-weight: 700; color: var(--color-ink);">
+                <span id="selectedCount">0</span> coupon(s) selected
+            </span>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                <form id="bulkStatusForm" action="{{ route('admin.coupons.bulk-status') }}" method="POST" style="display: inline-flex; align-items: center; gap: 6px; margin: 0;">
+                    @csrf
+                    @method('PATCH')
+                    <div id="bulkStatusInputs"></div>
+                    <select name="status" class="filter-select" style="height: 34px; font-size: 12px;" required>
+                        <option value="active">Set Active</option>
+                        <option value="inactive">Set Inactive</option>
+                        <option value="used">Set Used</option>
+                        <option value="expired">Set Expired</option>
+                    </select>
+                    <button type="submit" class="btn-secondary">Apply</button>
+                </form>
+
+                <button type="button" class="btn-danger" id="bulkDeleteBtn" style="height: 34px; font-size: 12px;">
+                    Delete Selected
                 </button>
             </div>
         </div>
@@ -720,11 +763,34 @@
                     <label for="bulk_user_id" class="form-label">Assign to User</label>
                     <select id="bulk_user_id" name="user_id" class="form-input" required>
                         @foreach ($users as $u)
-                            <option value="{{ $u->id }}" {{ auth()->id() === $u->id ? 'selected' : '' }}>
+                            <option value="{{ $u->id }}" data-role="{{ $u->role }}" {{ auth()->id() === $u->id ? 'selected' : '' }}>
                                 {{ $u->name }} ({{ ucfirst($u->role) }})
                             </option>
                         @endforeach
                     </select>
+                </div>
+
+                <div id="bulkInvoiceFields" style="display: none;">
+                    <div class="form-group">
+                        <label for="bulk_total_amount" class="form-label">Total Amount (BDT)</label>
+                        <input type="number" id="bulk_total_amount" name="total_amount" class="form-input" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulk_payment_status" class="form-label">Payment Type</label>
+                        <select id="bulk_payment_status" name="payment_status" class="form-input">
+                            <option value="unpaid" selected>Unpaid (Credit)</option>
+                            <option value="paid">Paid (Cash)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="bulkCreditDaysGroup">
+                        <label for="bulk_credit_days" class="form-label">Credit Period</label>
+                        <select id="bulk_credit_days" name="credit_days" class="form-input">
+                            <option value="15" selected>15 Days</option>
+                            <option value="30">30 Days</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -849,6 +915,28 @@
 
             const bulkForm = document.getElementById('bulkForm');
             const bulkSubmitBtn = document.getElementById('bulkSubmitBtn');
+            const bulkUserSelect = document.getElementById('bulk_user_id');
+            const bulkInvoiceFields = document.getElementById('bulkInvoiceFields');
+            const bulkPaymentStatus = document.getElementById('bulk_payment_status');
+            const bulkCreditDaysGroup = document.getElementById('bulkCreditDaysGroup');
+
+            function toggleBulkInvoiceFields() {
+                if (!bulkUserSelect || !bulkInvoiceFields) return;
+                const selectedOpt = bulkUserSelect.options[bulkUserSelect.selectedIndex];
+                const isReseller = selectedOpt && selectedOpt.dataset.role === 'reseller';
+                bulkInvoiceFields.style.display = isReseller ? 'block' : 'none';
+            }
+
+            function toggleCreditDays() {
+                if (!bulkPaymentStatus || !bulkCreditDaysGroup) return;
+                bulkCreditDaysGroup.style.display = bulkPaymentStatus.value === 'unpaid' ? 'block' : 'none';
+            }
+
+            if (bulkUserSelect) bulkUserSelect.addEventListener('change', toggleBulkInvoiceFields);
+            if (bulkPaymentStatus) bulkPaymentStatus.addEventListener('change', toggleCreditDays);
+            toggleBulkInvoiceFields();
+            toggleCreditDays();
+
             if (bulkForm && bulkSubmitBtn) {
                 bulkForm.addEventListener('submit', function () {
                     bulkSubmitBtn.disabled = true;
@@ -899,14 +987,28 @@
             // Bulk Select & Bulk Delete
             const selectAll = document.getElementById('selectAllCoupons');
             const checkboxes = document.querySelectorAll('.coupon-checkbox');
+            const bulkBar = document.getElementById('bulkBar');
             const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const bulkStatusInputs = document.getElementById('bulkStatusInputs');
             const selectedCountEl = document.getElementById('selectedCount');
             const bulkDeleteModal = document.getElementById('bulkDeleteModal');
 
             function updateBulkState() {
                 const checked = Array.from(checkboxes).filter(cb => cb.checked);
                 selectedCountEl.textContent = checked.length;
-                bulkDeleteBtn.style.display = checked.length > 0 ? 'inline-flex' : 'none';
+                if (bulkBar) {
+                    bulkBar.style.display = checked.length > 0 ? 'flex' : 'none';
+                }
+                if (bulkStatusInputs) {
+                    bulkStatusInputs.innerHTML = '';
+                    checked.forEach(cb => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'ids[]';
+                        input.value = cb.value;
+                        bulkStatusInputs.appendChild(input);
+                    });
+                }
                 if (selectAll && checkboxes.length > 0) {
                     selectAll.checked = checked.length === checkboxes.length;
                 }

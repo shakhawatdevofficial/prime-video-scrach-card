@@ -65,6 +65,13 @@
             <div class="stat-label">Expired Coupons</div>
             <div class="stat-value" style="color: #fbbf24;">{{ $expiredCoupons }}</div>
         </div>
+        <div class="stat-card">
+            <div class="stat-label">Unpaid Balance</div>
+            <div class="stat-value" style="color: #f87171;">{{ number_format($unpaidAmount, 2) }}</div>
+            <div style="font-size: 11px; color: var(--color-muted); margin-top: 4px;">
+                {{ $nextDueDate ? 'Due by ' . \Carbon\Carbon::parse($nextDueDate)->format('Y-m-d') : 'No pending dues' }}
+            </div>
+        </div>
     </div>
 
     <!-- Charts -->

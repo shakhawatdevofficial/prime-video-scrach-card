@@ -70,7 +70,13 @@
             @forelse ($notifications as $notif)
                 <div class="notif-row {{ is_null($notif->read_at) ? 'unread' : '' }}">
                     <div>
-                        <div class="notif-row-title">{{ $notif->data['order_code'] ?? 'Notification' }}</div>
+                        @if (isset($notif->data['invoice_id']))
+                            <a href="{{ route('reseller.invoices.show', $notif->data['invoice_id']) }}" class="notif-row-title" style="display: inline-block; text-decoration: none; color: var(--color-ink);">
+                                {{ $notif->data['invoice_number'] ?? 'Invoice' }} &rarr;
+                            </a>
+                        @else
+                            <div class="notif-row-title">{{ $notif->data['order_code'] ?? 'Notification' }}</div>
+                        @endif
                         <div class="notif-row-meta">{{ $notif->data['message'] ?? '' }} &middot; {{ $notif->created_at->diffForHumans() }}</div>
                     </div>
 

@@ -125,18 +125,18 @@
     }
 
     .quick-btn {
-        height: 38px;
-        padding: 0 14px;
-        border-radius: 10px;
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 8px;
         background-color: var(--color-surface);
         border: 1px solid var(--color-hairline);
         color: var(--color-ink);
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
         transition: background-color 0.15s ease;
     }
 
@@ -275,6 +275,46 @@
                     @empty
                         <tr>
                             <td colspan="3" style="text-align: center; color: var(--color-muted); padding: 20px;">No resellers yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Overdue Reseller Invoices -->
+    <div class="panel-card" style="margin-top: 18px;">
+        <div class="card-head">
+            <h2 class="card-title" style="color: #f87171;">Overdue Reseller Invoices</h2>
+            <a href="{{ route('admin.invoices.index', ['status' => 'overdue']) }}" class="card-link">View All &rarr;</a>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="mini-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Reseller</th>
+                        <th>Phone</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($overdueInvoices as $inv)
+                        <tr>
+                            <td style="font-weight: 700;">
+                                <a href="{{ route('admin.invoices.show', $inv) }}" style="color: var(--color-ink); text-decoration: none;">
+                                    {{ $inv->invoice_number }}
+                                </a>
+                            </td>
+                            <td style="font-weight: 600;">{{ $inv->reseller?->name ?? '—' }}</td>
+                            <td style="color: var(--color-muted);">{{ $inv->reseller?->phone ?: '—' }}</td>
+                            <td style="font-weight: 700; color: #fbbf24;">{{ number_format($inv->total_amount, 2) }}</td>
+                            <td style="color: #f87171; font-weight: 600;">{{ $inv->due_date?->format('Y-m-d') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--color-muted); padding: 20px;">No overdue invoices.</td>
                         </tr>
                     @endforelse
                 </tbody>

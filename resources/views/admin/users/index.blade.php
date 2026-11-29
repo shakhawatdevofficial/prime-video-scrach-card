@@ -72,19 +72,19 @@
     }
 
     .btn-primary {
-        height: 40px;
-        padding: 0 16px;
+        height: 34px;
+        padding: 0 12px;
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
         background-color: var(--color-primary);
         color: var(--color-on-primary);
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
         transition: background-color 0.15s ease;
     }
 
@@ -93,14 +93,14 @@
     }
 
     .btn-secondary {
-        height: 40px;
-        padding: 0 14px;
+        height: 34px;
+        padding: 0 12px;
         border: 1px solid var(--color-hairline);
-        border-radius: 10px;
+        border-radius: 8px;
         background-color: var(--color-surface);
         color: var(--color-ink);
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         text-decoration: none;

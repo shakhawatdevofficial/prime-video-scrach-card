@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\ResellerInvoice;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,6 +59,15 @@ class AdminController extends Controller
             ->take(5)
             ->get();
 
+        $overdueInvoices = ResellerInvoice::query()
+            ->with('reseller:id,name,phone')
+            ->where('status', 'unpaid')
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<', today())
+            ->orderBy('due_date')
+            ->take(10)
+            ->get();
+
         return view('admin.dashboard', compact(
             'totalCoupons',
             'activeCoupons',
@@ -73,7 +83,8 @@ class AdminController extends Controller
             'chartLabels',
             'chartOrders',
             'recentOrders',
-            'topResellers'
+            'topResellers',
+            'overdueInvoices'
         ));
     }
 
