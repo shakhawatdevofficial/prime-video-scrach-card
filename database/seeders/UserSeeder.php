@@ -17,20 +17,22 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Admin User',
                 'email' => 'admin@primevideo.cards',
-                'password' => Hash::make('password'),
                 'role' => 'admin',
-                'phone' => '1234567890',
+                'is_active' => true,
+                'password' => Hash::make('password'),
             ],
             [
                 'name' => 'Reseller User',
                 'email' => 'reseller@primevideo.cards',
-                'password' => Hash::make('password'),
                 'role' => 'reseller',
-                'phone' => '0987654321',
+                'is_active' => true,
+                'password' => Hash::make('password'),
             ],
             [
                 'name' => 'Dummy User',
                 'email' => 'user@primevideo.cards',
+                'role' => 'reseller',
+                'is_active' => true,
                 'password' => Hash::make('password'),
             ],
         ];
@@ -39,6 +41,18 @@ class UserSeeder extends Seeder
             User::updateOrCreate(
                 ['email' => $user['email']],
                 $user
+            );
+        }
+
+        if ($this->command) {
+            $this->command->info('Seeded User Credentials:');
+            $this->command->table(
+                ['Role', 'Name', 'Email', 'Password'],
+                [
+                    ['Admin', 'Admin User', 'admin@primevideo.cards', 'password'],
+                    ['Reseller', 'Reseller User', 'reseller@primevideo.cards', 'password'],
+                    ['Reseller (Dummy)', 'Dummy User', 'user@primevideo.cards', 'password'],
+                ]
             );
         }
     }
