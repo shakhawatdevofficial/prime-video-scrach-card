@@ -5,6 +5,9 @@ This repository contains a Laravel application. Complete the following setup bef
 
 ## Prerequisites
 
+
+follow DESIGN.md for any kind of desgin as a guideline
+
 Verify that PHP and Composer are available:
 
 ```sh

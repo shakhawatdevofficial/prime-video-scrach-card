@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Coupon;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class CouponController extends Controller
+{
+    /**
+     * Display a paginated, searchable list of coupons.
+     */
+    public function index(Request $request): View
+    {
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('status', '');
+
+        $coupons = Coupon::query()
+            ->with('user:id,name,role')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('code', 'like', "%{$search}%");
+            })
+            ->when(in_array($status, ['active', 'inactive', 'used', 'expired'], true), function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $users = User::query()
+            ->select(['id', 'name', 'role'])
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.coupons.index', compact('coupons', 'users', 'search', 'status'));
+    }
+
+    /**
+     * Store a newly created coupon.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'digits:11', 'unique:coupons,code'],
+            'expires_at' => ['nullable', 'date'],
+            'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
+            'user_id' => ['required', 'exists:users,id'],
+        ]);
+
+        Coupon::create($validated);
+
+        return redirect()->route('admin.coupons.index')->with('status', 'Coupon created successfully.');
+    }
+
+    /**
+     * Update an existing coupon.
+     */
+    public function update(Request $request, Coupon $coupon): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'digits:11', Rule::unique('coupons', 'code')->ignore($coupon->id)],
+            'expires_at' => ['nullable', 'date'],
+            'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
+            'user_id' => ['required', 'exists:users,id'],
+        ]);
+
+        $coupon->update($validated);
+
+        return redirect()->route('admin.coupons.index')->with('status', 'Coupon updated successfully.');
+    }
+
+    /**
+     * Generate multiple unique 11-digit coupons in bulk.
+     */
+    public function bulkStore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'integer', 'min:1', 'max:500'],
+            'expires_at' => ['nullable', 'date'],
+            'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
+            'user_id' => ['required', 'exists:users,id'],
+        ]);
+
+        $amount = (int) $validated['amount'];
+        $now = now();
+
+        DB::transaction(function () use ($amount, $validated, $now) {
+            $records = [];
+            $generated = [];
+
+            while (count($records) < $amount) {
+                $code = str_pad((string) random_int(0, 99999999999), 11, '0', STR_PAD_LEFT);
+
+                if (isset($generated[$code]) || Coupon::where('code', $code)->exists()) {
+                    continue;
+                }
+
+                $generated[$code] = true;
+                $records[] = [
+                    'code' => $code,
+                    'expires_at' => $validated['expires_at'] ?? null,
+                    'status' => $validated['status'],
+                    'user_id' => $validated['user_id'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            Coupon::insert($records);
+        });
+
+        return redirect()->route('admin.coupons.index')->with('status', "{$amount} coupons generated successfully.");
+    }
+
+    /**
+     * Delete a coupon.
+     */
+    public function destroy(Coupon $coupon): RedirectResponse
+    {
+        $coupon->delete();
+
+        return redirect()->route('admin.coupons.index')->with('status', 'Coupon deleted successfully.');
+    }
+
+    /**
+     * Delete multiple selected coupons in bulk.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:coupons,id'],
+        ]);
+
+        $count = Coupon::whereIn('id', $validated['ids'])->delete();
+
+        return redirect()->route('admin.coupons.index')->with('status', "{$count} coupons deleted successfully.");
+    }
+}

@@ -1,6 +1,8 @@
 <laravel-boost-guidelines>
 # Laravel Application
 
+follow DESIGN.md for any kind of desgin as a guideline
+
 This repository contains a Laravel application. Complete the following setup before working on the user's request.
 
 ## Prerequisites
