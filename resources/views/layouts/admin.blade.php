@@ -421,7 +421,7 @@
                         <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
                     </svg>
                 </div>
-                <span class="brand-text">GIFT ACCESS</span>
+                <span class="brand-text">Admin Console</span>
             </a>
 
             <div class="nav-section-label">Menu</div>
@@ -479,12 +479,42 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('admin.settings.email') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                        </svg>
+                        <span>Notifications</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 20px;">Settings</div>
+            <ul class="nav-list">
+                <li>
+                    <a href="{{ route('admin.settings.email') }}" class="nav-link {{ request()->routeIs('admin.settings.email*') ? 'active' : '' }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="16" x="2" y="4" rx="2" />
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                        <span>Mail Settings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.settings.sms') }}" class="nav-link {{ request()->routeIs('admin.settings.sms*') ? 'active' : '' }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <span>SMS Settings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.settings.general') }}" class="nav-link {{ request()->routeIs('admin.settings.general*') ? 'active' : '' }}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
                             <circle cx="12" cy="12" r="3" />
                         </svg>
-                        <span>Mail Settings</span>
+                        <span>General Settings</span>
                     </a>
                 </li>
             </ul>
@@ -507,28 +537,49 @@
 
                 <div class="top-nav-actions">
                     <!-- Notification Dropdown -->
+                    @php
+                        $adminNotifications = auth()->user()->notifications()->latest()->take(6)->get();
+                        $unreadCount = auth()->user()->unreadNotifications()->count();
+                    @endphp
                     <div class="dropdown" id="notifDropdown">
                         <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                             </svg>
-                            <span class="notif-dot"></span>
+                            @if ($unreadCount > 0)
+                                <span class="notif-dot"></span>
+                            @endif
                         </button>
 
                         <div class="dropdown-menu notif-menu" id="notifMenu">
                             <div class="notif-header">
                                 <span>Notifications</span>
-                                <span class="notif-badge">2 New</span>
+                                @if ($unreadCount > 0)
+                                    <form action="{{ route('admin.notifications.read-all') }}" method="POST" style="margin: 0;">
+                                        @csrf
+                                        <button type="submit" style="background: none; border: none; color: var(--color-primary); font-size: 11px; font-weight: 700; cursor: pointer;">Mark all read</button>
+                                    </form>
+                                @else
+                                    <span class="notif-badge">0 New</span>
+                                @endif
                             </div>
-                            <div class="notif-item">
-                                <div class="notif-item-title">System Ready</div>
-                                <div class="notif-item-time">Admin panel initialized successfully.</div>
-                            </div>
-                            <div class="notif-item">
-                                <div class="notif-item-title">User Seeder Completed</div>
-                                <div class="notif-item-time">Admin, Reseller & Dummy users created.</div>
-                            </div>
+                            @forelse ($adminNotifications as $notif)
+                                @php
+                                    $orderUrl = isset($notif->data['order_id']) ? route('admin.orders.show', $notif->data['order_id']) : route('admin.notifications.index');
+                                @endphp
+                                <a href="{{ $orderUrl }}" class="notif-item" style="display: block; text-decoration: none; color: inherit; {{ is_null($notif->read_at) ? 'background: rgba(0, 178, 75, 0.06);' : '' }}">
+                                    <div class="notif-item-title">{{ $notif->data['order_code'] ?? 'New Order' }}</div>
+                                    <div class="notif-item-time">{{ $notif->data['message'] ?? '' }} &middot; {{ $notif->created_at->diffForHumans() }}</div>
+                                </a>
+                            @empty
+                                <div class="notif-item">
+                                    <div class="notif-item-time">No notifications yet.</div>
+                                </div>
+                            @endforelse
+                            <a href="{{ route('admin.notifications.index') }}" style="display: block; text-align: center; padding: 10px; font-size: 12px; font-weight: 700; color: var(--color-secondary); text-decoration: none; border-top: 1px solid var(--color-hairline);">
+                                Show All Notifications &rarr;
+                            </a>
                         </div>
                     </div>
 

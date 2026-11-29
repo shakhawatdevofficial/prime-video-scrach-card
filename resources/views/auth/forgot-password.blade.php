@@ -179,7 +179,7 @@
                 <div class="alert-error">{{ $errors->first() }}</div>
             @endif
 
-            <form action="{{ route('password.email') }}" method="POST">
+            <form id="forgotForm" action="{{ route('password.email') }}" method="POST">
                 @csrf
                 <div class="form-group">
                     <label for="email" class="form-label">Email Address</label>
@@ -197,8 +197,23 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary">Send Reset Link</button>
+                <button type="submit" id="forgotSubmitBtn" class="btn-primary">Send Reset Link</button>
             </form>
+
+            <script>
+                (function () {
+                    const form = document.getElementById('forgotForm');
+                    const btn = document.getElementById('forgotSubmitBtn');
+                    if (form && btn) {
+                        form.addEventListener('submit', function () {
+                            btn.disabled = true;
+                            btn.style.opacity = '0.65';
+                            btn.style.cursor = 'not-allowed';
+                            btn.textContent = 'Sending...';
+                        });
+                    }
+                })();
+            </script>
 
             <div class="back-link">
                 <a href="{{ route('login') }}">&larr; Back to Sign In</a>

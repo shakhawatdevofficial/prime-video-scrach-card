@@ -100,7 +100,7 @@
 
             <div class="form-group">
                 <label for="phone" class="form-label">Phone Number</label>
-                <input type="text" id="phone" name="phone" class="form-input" value="{{ old('phone', auth()->user()->phone) }}" placeholder="+880 1748-123456">
+                <input type="text" id="phone" name="phone" class="form-input" value="{{ old('phone', auth()->user()->phone) }}" placeholder="01712345678" maxlength="11" minlength="11" pattern="\d{11}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
             </div>
 
             <button type="submit" class="btn-save">Save Changes</button>

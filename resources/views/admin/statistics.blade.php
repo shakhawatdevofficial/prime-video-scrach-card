@@ -323,7 +323,7 @@
 
                 <div class="form-group">
                     <label for="reseller_phone" class="form-label">Phone Number</label>
-                    <input type="text" id="reseller_phone" name="phone" class="form-input" placeholder="+880 1748-123456">
+                    <input type="text" id="reseller_phone" name="phone" class="form-input" placeholder="01712345678" maxlength="11" minlength="11" pattern="\d{11}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                 </div>
 
                 <div class="form-group">

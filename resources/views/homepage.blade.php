@@ -125,7 +125,36 @@
         .movie-card-art {
             position: absolute;
             inset: 0;
-            opacity: 0.72;
+            opacity: 0.78;
+        }
+
+        .movie-card-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .movie-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fbbf24;
+            background: rgba(20, 20, 21, 0.75);
+            padding: 2px 7px;
+            border-radius: 999px;
         }
 
         .movie-card-overlay {
@@ -313,6 +342,133 @@
             transform: scale(0.99);
         }
 
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .verify-error {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+
+        /* Smooth Animated Claim Modal */
+        .claim-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+
+        .claim-modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .claim-modal-card {
+            width: 100%;
+            max-width: 440px;
+            background-color: #1b1c1f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 26px 24px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+            transform: translateY(18px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+        }
+
+        .claim-modal-backdrop.open .claim-modal-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--color-ink);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--color-muted);
+            font-size: 22px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .coupon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(0, 178, 75, 0.14);
+            border: 1px solid rgba(0, 178, 75, 0.35);
+            color: #4ade80;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .modal-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .modal-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-ink);
+            margin-bottom: 6px;
+        }
+
+        .modal-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 10px;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-hairline);
+            color: var(--color-ink);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 178, 75, 0.16);
+        }
+
         .security-note {
             display: flex;
             align-items: center;
@@ -404,28 +560,28 @@
     <main class="page-wrapper">
         @php
             $row1 = [
-                ['title' => 'Midnight Horizon', 'tag' => '4K UHD', 'grad' => 'linear-gradient(135deg, #1b2838 0%, #2a475e 50%, #0f172a 100%)'],
-                ['title' => 'Neon Drift', 'tag' => 'Sci-Fi', 'grad' => 'linear-gradient(135deg, #2e1065 0%, #4c1d95 50%, #0075ff 100%)'],
-                ['title' => 'Alpine Echo', 'tag' => 'Drama', 'grad' => 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)'],
-                ['title' => 'Crimson Tideway', 'tag' => 'Thriller', 'grad' => 'linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #1e1b4b 100%)'],
-                ['title' => 'Aurora Protocol', 'tag' => 'Original', 'grad' => 'linear-gradient(135deg, #064e3b 0%, #00b24b 55%, #0f172a 100%)'],
-                ['title' => 'Orbital Dawn', 'tag' => 'IMAX', 'grad' => 'linear-gradient(135deg, #0c1445 0%, #1d4ed8 55%, #020617 100%)'],
+                ['title' => 'Inception', 'tag' => 'Sci-Fi', 'rating' => '8.8', 'img' => 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upOsy2Y6IwDhK8bt.jpg', 'grad' => 'linear-gradient(135deg, #1b2838 0%, #2a475e 50%, #0f172a 100%)'],
+                ['title' => 'Interstellar', 'tag' => 'Sci-Fi', 'rating' => '8.7', 'img' => 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', 'grad' => 'linear-gradient(135deg, #2e1065 0%, #4c1d95 50%, #0075ff 100%)'],
+                ['title' => 'The Dark Knight', 'tag' => 'Action', 'rating' => '9.0', 'img' => 'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg', 'grad' => 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)'],
+                ['title' => 'Dune: Part Two', 'tag' => 'Adventure', 'rating' => '8.5', 'img' => 'https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg', 'grad' => 'linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #1e1b4b 100%)'],
+                ['title' => 'Oppenheimer', 'tag' => 'Drama', 'rating' => '8.3', 'img' => 'https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg', 'grad' => 'linear-gradient(135deg, #064e3b 0%, #00b24b 55%, #0f172a 100%)'],
+                ['title' => 'Top Gun: Maverick', 'tag' => 'Action', 'rating' => '8.2', 'img' => 'https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDaBO2i1DX17ljH.jpg', 'grad' => 'linear-gradient(135deg, #0c1445 0%, #1d4ed8 55%, #020617 100%)'],
             ];
             $row2 = [
-                ['title' => 'Shadow Citadel', 'tag' => 'Action', 'grad' => 'linear-gradient(135deg, #1e293b 0%, #334155 50%, #090d16 100%)'],
-                ['title' => 'Velvet Frequency', 'tag' => 'Mystery', 'grad' => 'linear-gradient(135deg, #3b0764 0%, #6b21a8 50%, #111827 100%)'],
-                ['title' => 'Emerald Valley', 'tag' => 'Adventure', 'grad' => 'linear-gradient(135deg, #052e16 0%, #15803d 55%, #0f172a 100%)'],
-                ['title' => 'Solaris Nine', 'tag' => 'Sci-Fi', 'grad' => 'linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #1c1917 100%)'],
-                ['title' => 'Glass Harbor', 'tag' => 'Crime', 'grad' => 'linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #1e293b 100%)'],
-                ['title' => 'Silent Meridian', 'tag' => '4K UHD', 'grad' => 'linear-gradient(135deg, #171717 0%, #404040 50%, #0a0a0a 100%)'],
+                ['title' => 'John Wick: Chapter 4', 'tag' => 'Action', 'rating' => '7.7', 'img' => 'https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg', 'grad' => 'linear-gradient(135deg, #1e293b 0%, #334155 50%, #090d16 100%)'],
+                ['title' => 'Blade Runner 2049', 'tag' => 'Sci-Fi', 'rating' => '8.0', 'img' => 'https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg', 'grad' => 'linear-gradient(135deg, #3b0764 0%, #6b21a8 50%, #111827 100%)'],
+                ['title' => 'Gladiator', 'tag' => 'Drama', 'rating' => '8.5', 'img' => 'https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg', 'grad' => 'linear-gradient(135deg, #052e16 0%, #15803d 55%, #0f172a 100%)'],
+                ['title' => 'Mad Max: Fury Road', 'tag' => 'Action', 'rating' => '8.1', 'img' => 'https://image.tmdb.org/t/p/w500/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg', 'grad' => 'linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #1c1917 100%)'],
+                ['title' => 'The Matrix', 'tag' => 'Sci-Fi', 'rating' => '8.7', 'img' => 'https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg', 'grad' => 'linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #1e293b 100%)'],
+                ['title' => 'Parasite', 'tag' => 'Thriller', 'rating' => '8.5', 'img' => 'https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg', 'grad' => 'linear-gradient(135deg, #171717 0%, #404040 50%, #0a0a0a 100%)'],
             ];
             $row3 = [
-                ['title' => 'Starlight Express', 'tag' => 'Cinema', 'grad' => 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0075ff 100%)'],
-                ['title' => 'Iron & Ash', 'tag' => 'Drama', 'grad' => 'linear-gradient(135deg, #27272a 0%, #52525b 50%, #18181b 100%)'],
-                ['title' => 'Pacific Tempest', 'tag' => 'Action', 'grad' => 'linear-gradient(135deg, #082f49 0%, #0284c7 50%, #0f172a 100%)'],
-                ['title' => 'Cipher Zero', 'tag' => 'Thriller', 'grad' => 'linear-gradient(135deg, #022c22 0%, #00b24b 55%, #111827 100%)'],
-                ['title' => 'Golden Mirage', 'tag' => 'Original', 'grad' => 'linear-gradient(135deg, #422006 0%, #a16207 50%, #1c1917 100%)'],
-                ['title' => 'Deep Current', 'tag' => 'Documentary', 'grad' => 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #020617 100%)'],
+                ['title' => 'Avengers: Endgame', 'tag' => 'Action', 'rating' => '8.4', 'img' => 'https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg', 'grad' => 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0075ff 100%)'],
+                ['title' => 'Joker', 'tag' => 'Crime', 'rating' => '8.4', 'img' => 'https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg', 'grad' => 'linear-gradient(135deg, #27272a 0%, #52525b 50%, #18181b 100%)'],
+                ['title' => 'Spider-Man: Across the Spider-Verse', 'tag' => 'Animation', 'rating' => '8.6', 'img' => 'https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg', 'grad' => 'linear-gradient(135deg, #082f49 0%, #0284c7 50%, #0f172a 100%)'],
+                ['title' => 'The Shawshank Redemption', 'tag' => 'Drama', 'rating' => '9.3', 'img' => 'https://image.tmdb.org/t/p/w500/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg', 'grad' => 'linear-gradient(135deg, #022c22 0%, #00b24b 55%, #111827 100%)'],
+                ['title' => 'Pulp Fiction', 'tag' => 'Crime', 'rating' => '8.9', 'img' => 'https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg', 'grad' => 'linear-gradient(135deg, #422006 0%, #a16207 50%, #1c1917 100%)'],
+                ['title' => 'Avatar: The Way of Water', 'tag' => 'Sci-Fi', 'rating' => '7.5', 'img' => 'https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg', 'grad' => 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #020617 100%)'],
             ];
         @endphp
 
@@ -437,8 +593,12 @@
                     @foreach (array_merge($row1, $row1) as $card)
                         <div class="movie-card">
                             <div class="movie-card-art" style="background: {{ $card['grad'] }};"></div>
+                            <img src="{{ $card['img'] }}" alt="{{ $card['title'] }}" class="movie-card-img" loading="lazy" onerror="this.style.display='none'">
                             <div class="movie-card-overlay">
-                                <span class="movie-tag">{{ $card['tag'] }}</span>
+                                <div class="movie-meta">
+                                    <span class="movie-tag" style="margin-bottom: 0;">{{ $card['tag'] }}</span>
+                                    <span class="movie-rating">&#9733; {{ $card['rating'] }}</span>
+                                </div>
                                 <span class="movie-title">{{ $card['title'] }}</span>
                             </div>
                         </div>
@@ -452,8 +612,12 @@
                     @foreach (array_merge($row2, $row2) as $card)
                         <div class="movie-card">
                             <div class="movie-card-art" style="background: {{ $card['grad'] }};"></div>
+                            <img src="{{ $card['img'] }}" alt="{{ $card['title'] }}" class="movie-card-img" loading="lazy" onerror="this.style.display='none'">
                             <div class="movie-card-overlay">
-                                <span class="movie-tag">{{ $card['tag'] }}</span>
+                                <div class="movie-meta">
+                                    <span class="movie-tag" style="margin-bottom: 0;">{{ $card['tag'] }}</span>
+                                    <span class="movie-rating">&#9733; {{ $card['rating'] }}</span>
+                                </div>
                                 <span class="movie-title">{{ $card['title'] }}</span>
                             </div>
                         </div>
@@ -467,8 +631,12 @@
                     @foreach (array_merge($row3, $row3) as $card)
                         <div class="movie-card">
                             <div class="movie-card-art" style="background: {{ $card['grad'] }};"></div>
+                            <img src="{{ $card['img'] }}" alt="{{ $card['title'] }}" class="movie-card-img" loading="lazy" onerror="this.style.display='none'">
                             <div class="movie-card-overlay">
-                                <span class="movie-tag">{{ $card['tag'] }}</span>
+                                <div class="movie-meta">
+                                    <span class="movie-tag" style="margin-bottom: 0;">{{ $card['tag'] }}</span>
+                                    <span class="movie-rating">&#9733; {{ $card['rating'] }}</span>
+                                </div>
                                 <span class="movie-title">{{ $card['title'] }}</span>
                             </div>
                         </div>
@@ -494,7 +662,7 @@
                 <h1 class="card-heading">Scratch Card Verification</h1>
                 <p class="card-subtitle">Enter the 11-digit code printed under your scratch card.</p>
 
-                <form class="code-form" action="#" method="POST" onsubmit="event.preventDefault();">
+                <form id="verifyForm" class="code-form">
                     @csrf
                     <div class="input-group">
                         <input
@@ -504,42 +672,33 @@
                             class="code-input"
                             placeholder="Enter 11-digit code"
                             maxlength="11"
+                            minlength="11"
+                            inputmode="numeric"
                             autocomplete="off"
-                            inputmode="text"
                             required
                         >
                     </div>
 
-                    <button type="submit" class="submit-btn">
-                        <span>Verify Scratch Card</span>
+                    <button type="submit" id="verifyBtn" class="submit-btn">
+                        <span id="verifyBtnText">Verify</span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 12h14" />
                             <path d="m12 5 7 7-7 7" />
                         </svg>
                     </button>
+
+                    <div id="verifyError" class="verify-error"></div>
                 </form>
-
-                <div class="security-note">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00b24b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                        <path d="m9 12 2 2 4-4" />
-                    </svg>
-                    <span>Secure one-time redemption</span>
-                </div>
-
-                <div class="card-divider"></div>
-
-                <div class="info-note">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0075ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4" />
-                        <path d="M12 8h.01" />
-                    </svg>
-                    <span>Your card stays valid until you submit the claim form.</span>
-                </div>
             </div>
             </div>
         </section>
+
+        @php
+            $siteEmail = \App\Models\Setting::getValue('site_email', 'bd@primevideo.cards');
+            $sitePhone = \App\Models\Setting::getValue('site_phone', '+880 1748-123456');
+            $sitePoweredBy = \App\Models\Setting::getValue('site_powered_by', 'Freelancer Digital Experts Team operate in Bangladesh');
+            $siteCopyright = \App\Models\Setting::getValue('site_copyright', '© 2026 Amazon Primevideo.com All rights reserved.');
+        @endphp
 
         <footer class="form-footer-info">
                 <div class="form-footer-row">
@@ -547,33 +706,199 @@
                         <rect width="20" height="16" x="2" y="4" rx="2" />
                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
-                    <a href="mailto:bd@primevideo.cards">bd@primevideo.cards</a>
+                    <a href="mailto:{{ $siteEmail }}">{{ $siteEmail }}</a>
                 </div>
                 <div class="form-footer-row">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                     </svg>
-                    <a href="tel:+8801748123456">+880 1748-123456</a>
+                    <a href="tel:{{ preg_replace('/\s+/', '', $sitePhone) }}">{{ $sitePhone }}</a>
                 </div>
                 <div>
-                    Powered by <span class="brand-highlight">DigiGo</span> Freelancer Digital Experts Team operate in Bangladesh
+                    Powered by <span class="brand-highlight">DigiGo</span> {{ $sitePoweredBy }}
                 </div>
                 <div class="copyright-text">
-                    &copy; 2026 Amazon Primevideo.com All rights reserved.
+                    {{ $siteCopyright }}
                 </div>
             </footer>
     </main>
 
+    <!-- Smooth Animated Claim Order Modal -->
+    <div class="claim-modal-backdrop" id="claimModal">
+        <div class="claim-modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">Claim Your Gift</h2>
+                <button type="button" class="modal-close" id="closeClaimModal">&times;</button>
+            </div>
+
+            <div class="coupon-pill">
+                <span>Coupon:</span>
+                <span id="modalCouponCode"></span>
+            </div>
+
+            <div id="claimError" class="verify-error" style="margin-top: 0; margin-bottom: 14px;"></div>
+            <div id="claimSuccess" style="display: none; padding: 14px; border-radius: 10px; background: rgba(0, 178, 75, 0.14); border: 1px solid rgba(0, 178, 75, 0.35); color: #4ade80; font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 10px;"></div>
+
+            <form id="claimForm">
+                <input type="hidden" id="claim_code" name="code">
+
+                <div class="modal-group">
+                    <label for="claim_name" class="modal-label">Full Name (Letters only)</label>
+                    <input type="text" id="claim_name" name="name" class="modal-input" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="modal-group">
+                    <label for="claim_phone" class="modal-label">Phone Number (11-digit BD)</label>
+                    <input type="text" id="claim_phone" name="phone" class="modal-input" placeholder="01712345678" maxlength="11" minlength="11" inputmode="numeric" required>
+                </div>
+
+                <div class="modal-group">
+                    <label for="claim_email" class="modal-label">Email Address</label>
+                    <input type="email" id="claim_email" name="email" class="modal-input" placeholder="you@example.com" required>
+                </div>
+
+                <button type="submit" id="confirmOrderBtn" class="submit-btn" style="margin-top: 6px;">
+                    Confirm Order
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script>
         (function () {
-            const input = document.getElementById('scratch_code');
-            const counter = document.getElementById('charCounter');
+            const csrfToken = @json(csrf_token());
+            const verifyUrl = @json(route('coupon.verify'));
+            const claimUrl = @json(route('order.claim'));
 
-            if (!input || !counter) return;
+            const codeInput = document.getElementById('scratch_code');
+            const verifyForm = document.getElementById('verifyForm');
+            const verifyBtn = document.getElementById('verifyBtn');
+            const verifyBtnText = document.getElementById('verifyBtnText');
+            const verifyError = document.getElementById('verifyError');
 
-            input.addEventListener('input', function () {
-                const len = this.value.length;
-                counter.textContent = len + ' / 11';
+            const claimModal = document.getElementById('claimModal');
+            const closeClaimModal = document.getElementById('closeClaimModal');
+            const claimForm = document.getElementById('claimForm');
+            const claimName = document.getElementById('claim_name');
+            const claimPhone = document.getElementById('claim_phone');
+            const claimError = document.getElementById('claimError');
+            const claimSuccess = document.getElementById('claimSuccess');
+            const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+
+            if (codeInput) {
+                codeInput.addEventListener('input', function () {
+                    this.value = this.value.replace(/\D/g, '').slice(0, 11);
+                });
+            }
+
+            if (claimName) {
+                claimName.addEventListener('input', function () {
+                    this.value = this.value.replace(/[0-9]/g, '');
+                });
+            }
+
+            if (claimPhone) {
+                claimPhone.addEventListener('input', function () {
+                    this.value = this.value.replace(/\D/g, '').slice(0, 11);
+                });
+            }
+
+            if (closeClaimModal) {
+                closeClaimModal.addEventListener('click', function () {
+                    claimModal.classList.remove('open');
+                });
+            }
+
+            verifyForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                verifyError.style.display = 'none';
+                verifyBtn.disabled = true;
+                verifyBtnText.textContent = 'Verifying...';
+
+                try {
+                    const res = await fetch(verifyUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({ code: codeInput.value }),
+                    });
+
+                    const data = await res.json();
+
+                    if (res.status === 429) {
+                        verifyError.textContent = 'Too many attempts. Please try again in a minute.';
+                        verifyError.style.display = 'block';
+                        return;
+                    }
+
+                    if (!res.ok || !data.valid) {
+                        verifyError.textContent = data.message || 'Invalid coupon code.';
+                        verifyError.style.display = 'block';
+                        return;
+                    }
+
+                    document.getElementById('modalCouponCode').textContent = data.code;
+                    document.getElementById('claim_code').value = data.code;
+                    claimError.style.display = 'none';
+                    claimSuccess.style.display = 'none';
+                    claimForm.style.display = 'block';
+                    claimForm.reset();
+                    document.getElementById('claim_code').value = data.code;
+                    claimModal.classList.add('open');
+                } catch (err) {
+                    verifyError.textContent = 'Network error. Please try again.';
+                    verifyError.style.display = 'block';
+                } finally {
+                    verifyBtn.disabled = false;
+                    verifyBtnText.textContent = 'Verify';
+                }
+            });
+
+            claimForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                claimError.style.display = 'none';
+                confirmOrderBtn.disabled = true;
+                confirmOrderBtn.textContent = 'Confirming...';
+
+                try {
+                    const res = await fetch(claimUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({
+                            code: document.getElementById('claim_code').value,
+                            name: claimName.value,
+                            phone: claimPhone.value,
+                            email: document.getElementById('claim_email').value,
+                        }),
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok || !data.success) {
+                        const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
+                        claimError.textContent = firstError || data.message || 'Could not confirm order.';
+                        claimError.style.display = 'block';
+                        return;
+                    }
+
+                    claimForm.style.display = 'none';
+                    claimSuccess.textContent = data.message;
+                    claimSuccess.style.display = 'block';
+                    codeInput.value = '';
+                } catch (err) {
+                    claimError.textContent = 'Network error. Please try again.';
+                    claimError.style.display = 'block';
+                } finally {
+                    confirmOrderBtn.disabled = false;
+                    confirmOrderBtn.textContent = 'Confirm Order';
+                }
             });
         })();
     </script>

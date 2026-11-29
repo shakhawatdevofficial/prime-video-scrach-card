@@ -130,7 +130,7 @@
 
                 <div class="form-group">
                     <label for="mail_password" class="form-label">SMTP Password (MAIL_PASSWORD)</label>
-                    <input type="password" id="mail_password" name="mail_password" class="form-input" value="{{ old('mail_password', $settings['mail_password']) }}" placeholder="App password or SMTP secret">
+                    <input type="password" id="mail_password" name="mail_password" class="form-input" value="" placeholder="Leave blank to keep current password" autocomplete="new-password">
                 </div>
 
                 <div class="form-group">
@@ -147,4 +147,38 @@
             <button type="submit" class="btn-save">Save Email Settings</button>
         </form>
     </div>
+
+    <div class="panel-card settings-card" style="margin-top: 20px;">
+        <h2 class="form-heading">Send Test Email</h2>
+        <p class="form-sub">Enter an email address to test your saved SMTP configuration.</p>
+
+        <form id="testEmailForm" action="{{ route('admin.settings.email.test') }}" method="POST" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+            @csrf
+            <input
+                type="email"
+                name="test_email"
+                class="form-input"
+                style="flex: 1; min-width: 220px;"
+                placeholder="recipient@example.com"
+                value="{{ old('test_email') }}"
+                required
+            >
+            <button type="submit" id="testEmailBtn" class="btn-save" style="background-color: var(--color-secondary);">Send Test Email</button>
+        </form>
+    </div>
+
+    <script>
+        (function () {
+            const form = document.getElementById('testEmailForm');
+            const btn = document.getElementById('testEmailBtn');
+            if (form && btn) {
+                form.addEventListener('submit', function () {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.65';
+                    btn.style.cursor = 'not-allowed';
+                    btn.textContent = 'Sending...';
+                });
+            }
+        })();
+    </script>
 @endsection

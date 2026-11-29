@@ -389,13 +389,19 @@
                 @endif
             </form>
 
-            <button type="button" class="btn-primary" id="openAddModal">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14" />
-                    <path d="M12 5v14" />
-                </svg>
-                <span>Add User</span>
-            </button>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                <a href="{{ route('admin.users.export', request()->only(['search', 'role'])) }}" class="btn-secondary">
+                    Export CSV
+                </a>
+
+                <button type="button" class="btn-primary" id="openAddModal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    <span>Add User</span>
+                </button>
+            </div>
         </div>
 
         <div class="table-wrap">
@@ -499,7 +505,7 @@
 
                 <div class="form-group">
                     <label for="modal_phone" class="form-label">Phone Number</label>
-                    <input type="text" id="modal_phone" name="phone" class="form-input" placeholder="+880 1748-123456">
+                    <input type="text" id="modal_phone" name="phone" class="form-input" placeholder="01712345678" maxlength="11" minlength="11" pattern="\d{11}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                 </div>
 
                 <div class="form-group">

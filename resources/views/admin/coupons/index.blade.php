@@ -500,13 +500,9 @@
                     Delete Selected (<span id="selectedCount">0</span>)
                 </button>
 
-                <button type="button" class="btn-primary" id="openAddModal">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h14" />
-                        <path d="M12 5v14" />
-                    </svg>
-                    <span>Add Coupon</span>
-                </button>
+                <a href="{{ route('admin.coupons.export', request()->only(['search', 'status'])) }}" class="btn-secondary">
+                    Export CSV
+                </a>
 
                 <button type="button" class="btn-bulk" id="openBulkModal">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -514,6 +510,14 @@
                         <path d="M3 12h18" />
                     </svg>
                     <span>Generate Bulk</span>
+                </button>
+
+                <button type="button" class="btn-primary" id="openAddModal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    <span>Add Coupon</span>
                 </button>
             </div>
         </div>

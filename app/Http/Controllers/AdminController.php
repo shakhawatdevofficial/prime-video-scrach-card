@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,11 +14,67 @@ use Illuminate\View\View;
 class AdminController extends Controller
 {
     /**
-     * Display the admin dashboard.
+     * Display the admin dashboard with dynamic stats and charts.
      */
     public function dashboard(): View
     {
-        return view('admin.dashboard');
+        $totalCoupons = Coupon::count();
+        $activeCoupons = Coupon::where('status', 'active')->count();
+        $usedCoupons = Coupon::where('status', 'used')->count();
+        $expiredCoupons = Coupon::where('status', 'expired')->count();
+        $inactiveCoupons = Coupon::where('status', 'inactive')->count();
+
+        $totalOrders = Order::count();
+        $processingOrders = Order::where('status', 'processing')->count();
+        $deliveredOrders = Order::where('status', 'delivered')->count();
+        $cancelledOrders = Order::where('status', 'cancelled')->count();
+
+        $totalResellers = User::where('role', 'reseller')->count();
+        $activeResellers = User::where('role', 'reseller')->where('is_active', true)->count();
+
+        // Last 7 days orders trend
+        $chartLabels = [];
+        $chartOrders = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $chartLabels[] = $date->format('M d');
+            $chartOrders[] = Order::whereDate('created_at', $date->toDateString())->count();
+        }
+
+        $recentOrders = Order::query()
+            ->with('coupon.user:id,name')
+            ->latest('id')
+            ->take(5)
+            ->get();
+
+        $topResellers = User::query()
+            ->where('role', 'reseller')
+            ->select(['id', 'name', 'email'])
+            ->withCount([
+                'coupons as total_coupons_count',
+                'coupons as used_coupons_count' => fn ($q) => $q->where('status', 'used'),
+            ])
+            ->orderByDesc('total_coupons_count')
+            ->take(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'totalCoupons',
+            'activeCoupons',
+            'usedCoupons',
+            'expiredCoupons',
+            'inactiveCoupons',
+            'totalOrders',
+            'processingOrders',
+            'deliveredOrders',
+            'cancelledOrders',
+            'totalResellers',
+            'activeResellers',
+            'chartLabels',
+            'chartOrders',
+            'recentOrders',
+            'topResellers'
+        ));
     }
 
     /**
@@ -37,7 +95,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'digits:11'],
         ]);
 
         $user->update($validated);

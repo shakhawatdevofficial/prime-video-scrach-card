@@ -167,7 +167,68 @@
         font-size: 13px;
         outline: none;
     }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+    /* Toggle Switch */
+    .switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-hairline);
+        margin-bottom: 10px;
+    }
+
+    .switch-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--color-ink);
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 42px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #4b5563;
+        border-radius: 999px;
+        transition: background-color 0.2s ease;
+    }
+
+    .slider::before {
+        content: "";
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: #ffffff;
+        border-radius: 50%;
+        transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+        background-color: var(--color-primary);
+    }
+
+    .switch input:checked + .slider::before {
+        transform: translateX(18px);
+    }
 </style>
 @endpush
 
@@ -185,21 +246,15 @@
 
         <div class="detail-actions">
             @if ($order->status !== 'delivered')
-                <form action="{{ route('admin.orders.status', $order) }}" method="POST">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="delivered">
-                    <button type="submit" class="btn-primary">Mark as Delivered</button>
-                </form>
+                <button type="button" class="btn-primary open-status-modal" data-status="delivered">
+                    Mark as Delivered
+                </button>
             @endif
 
             @if ($order->status !== 'cancelled')
-                <form action="{{ route('admin.orders.status', $order) }}" method="POST">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="cancelled">
-                    <button type="submit" class="btn-secondary" style="color: #fbbf24;">Mark as Cancelled</button>
-                </form>
+                <button type="button" class="btn-danger open-status-modal" data-status="cancelled">
+                    Mark as Cancelled
+                </button>
             @endif
 
             <button type="button" class="btn-secondary" id="openEditModal">Edit</button>
@@ -263,6 +318,46 @@
         </div>
     </div>
 
+    <!-- Status Confirmation Modal (Delivered / Cancelled) -->
+    <div class="modal-backdrop" id="statusModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="statusModalTitle">Confirm Status</h3>
+                <button type="button" class="modal-close" data-close="statusModal">&times;</button>
+            </div>
+
+            <p id="statusModalDesc" style="font-size: 13px; color: var(--color-muted); line-height: 1.5; margin-bottom: 16px;"></p>
+
+            <form id="statusModalForm" action="{{ route('admin.orders.status', $order) }}" method="POST">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" id="statusModalInput" value="">
+                <input type="hidden" name="notify_mode" id="statusNotifyModeInput" value="notify">
+
+                <div class="switch-row">
+                    <span class="switch-label">Send Email Notification</span>
+                    <label class="switch">
+                        <input type="checkbox" name="notify_email" value="1" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-row">
+                    <span class="switch-label">Send SMS Notification</span>
+                    <label class="switch">
+                        <input type="checkbox" name="notify_sms" value="1" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" id="statusConfirmAnywayBtn" data-mode="anyway" class="btn-secondary">Confirm Anyway</button>
+                    <button type="submit" id="statusConfirmNotifyBtn" data-mode="notify" class="btn-primary">Confirm &amp; Notify User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Edit Order Modal -->
     <div class="modal-backdrop" id="editModal">
         <div class="modal-card">
@@ -283,7 +378,7 @@
                 </div>
                 <div class="form-group">
                     <label for="edit_phone" class="form-label">Phone Number</label>
-                    <input type="text" id="edit_phone" name="phone" class="form-input" value="{{ $order->phone }}" required>
+                    <input type="text" id="edit_phone" name="phone" class="form-input" value="{{ $order->phone }}" placeholder="01712345678" maxlength="11" minlength="11" pattern="\d{11}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" required>
                 </div>
                 <div class="form-group">
                     <label for="edit_coupon_code" class="form-label">Coupon Code (11 Digits)</label>
@@ -334,6 +429,62 @@
             document.getElementById('openDeleteModal').addEventListener('click', function () {
                 document.getElementById('deleteModal').classList.add('open');
             });
+
+            document.querySelectorAll('.open-status-modal').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const targetStatus = this.dataset.status;
+                    const titleEl = document.getElementById('statusModalTitle');
+                    const descEl = document.getElementById('statusModalDesc');
+                    const inputEl = document.getElementById('statusModalInput');
+                    const confirmBtn = document.getElementById('statusConfirmNotifyBtn');
+
+                    inputEl.value = targetStatus;
+
+                    if (targetStatus === 'delivered') {
+                        titleEl.textContent = 'Mark Order as Delivered';
+                        titleEl.style.color = '#4ade80';
+                        descEl.textContent = 'Choose whether to notify the customer via Email or SMS before marking this order as delivered.';
+                        confirmBtn.className = 'btn-primary';
+                    } else {
+                        titleEl.textContent = 'Mark Order as Cancelled';
+                        titleEl.style.color = '#f87171';
+                        descEl.textContent = 'Choose whether to notify the customer via Email or SMS before cancelling this order.';
+                        confirmBtn.className = 'btn-danger';
+                    }
+
+                    document.getElementById('statusModal').classList.add('open');
+                });
+            });
+            const statusForm = document.getElementById('statusModalForm');
+            const anywayBtn = document.getElementById('statusConfirmAnywayBtn');
+            const notifyBtn = document.getElementById('statusConfirmNotifyBtn');
+            const modeInput = document.getElementById('statusNotifyModeInput');
+
+            [anywayBtn, notifyBtn].forEach(function (btn) {
+                if (!btn) return;
+                btn.addEventListener('click', function () {
+                    if (modeInput) modeInput.value = this.dataset.mode;
+                    statusForm.dataset.clickedBtn = this.id;
+                });
+            });
+
+            if (statusForm) {
+                statusForm.addEventListener('submit', function () {
+                    const clickedId = this.dataset.clickedBtn;
+                    [anywayBtn, notifyBtn].forEach(function (b) {
+                        if (!b) return;
+                        b.disabled = true;
+                        b.style.opacity = '0.65';
+                        b.style.cursor = 'not-allowed';
+                    });
+                    if (clickedId === 'statusConfirmNotifyBtn' && notifyBtn) {
+                        notifyBtn.textContent = 'Notifying...';
+                    } else if (clickedId === 'statusConfirmAnywayBtn' && anywayBtn) {
+                        anywayBtn.textContent = 'Confirming...';
+                    }
+                });
+            }
+
             document.querySelectorAll('[data-close]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     document.getElementById(this.getAttribute('data-close')).classList.remove('open');

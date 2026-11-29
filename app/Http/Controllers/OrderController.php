@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendOrderConfirmationJob;
+use App\Jobs\SendOrderStatusNotificationJob;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
@@ -58,7 +62,7 @@ class OrderController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'digits:11'],
             'coupon_code' => ['required', 'digits:11'],
             'status' => ['required', Rule::in(['processing', 'delivered', 'cancelled'])],
         ]);
@@ -81,7 +85,7 @@ class OrderController extends Controller
             return back()->withInput()->withErrors(['coupon_code' => 'Coupon is inactive.']);
         }
 
-        Order::create([
+        $order = Order::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
@@ -91,6 +95,13 @@ class OrderController extends Controller
         ]);
 
         $coupon->update(['status' => 'used']);
+
+        $sendEmail = (bool) Setting::getValue('notify_order_created_email', true);
+        $sendSms = (bool) Setting::getValue('notify_order_created_sms', true);
+
+        if ($sendEmail || $sendSms) {
+            SendOrderConfirmationJob::dispatch($order, $sendEmail, $sendSms);
+        }
 
         return redirect()->route('admin.orders.index')->with('status', 'Order created successfully.');
     }
@@ -106,17 +117,34 @@ class OrderController extends Controller
     }
 
     /**
-     * Update the order status (e.g. delivered or cancelled).
+     * Update the order status (e.g. delivered or cancelled) and queue Email/SMS notifications.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(['processing', 'delivered', 'cancelled'])],
+            'notify_mode' => ['nullable', Rule::in(['notify', 'anyway'])],
+            'notify_email' => ['nullable', 'boolean'],
+            'notify_sms' => ['nullable', 'boolean'],
         ]);
 
-        $order->update(['status' => $validated['status']]);
+        $newStatus = $validated['status'];
+        $order->update(['status' => $newStatus]);
 
-        return back()->with('status', 'Order status updated to ' . ucfirst($validated['status']) . '.');
+        $statusLabel = ucfirst($newStatus);
+
+        if (($validated['notify_mode'] ?? 'anyway') === 'notify') {
+            $notifyEmail = $request->boolean('notify_email');
+            $notifySms = $request->boolean('notify_sms');
+
+            if ($notifyEmail || $notifySms) {
+                SendOrderStatusNotificationJob::dispatch($order, $notifyEmail, $notifySms);
+
+                return back()->with('status', "Order status updated to {$statusLabel}. Notification queued.");
+            }
+        }
+
+        return back()->with('status', "Order status updated to {$statusLabel}.");
     }
 
     /**
@@ -127,7 +155,7 @@ class OrderController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'digits:11'],
             'coupon_code' => ['required', 'digits:11', 'exists:coupons,code'],
             'status' => ['required', Rule::in(['processing', 'delivered', 'cancelled'])],
         ]);
@@ -154,5 +182,69 @@ class OrderController extends Controller
         $order->delete();
 
         return redirect()->route('admin.orders.index')->with('status', 'Order deleted successfully.');
+    }
+
+    /**
+     * Export orders with customer and reseller details to CSV.
+     */
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+
+        $orders = Order::query()
+            ->with('coupon.user:id,name,email,phone,role')
+            ->when($search !== '', function ($query) use ($search) {
+                $cleanId = preg_replace('/^ORD-0*/i', '', $search);
+                $query->where(function ($q) use ($search, $cleanId) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('coupon_code', 'like', "%{$search}%");
+
+                    if (is_numeric($cleanId) && $cleanId !== '') {
+                        $q->orWhere('id', (int) $cleanId);
+                    }
+                });
+            })
+            ->latest('id')
+            ->get();
+
+        $filename = 'orders-' . now()->format('Y-m-d-His') . '.csv';
+
+        return response()->streamDownload(function () use ($orders) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'Order ID',
+                'Customer Name',
+                'Customer Email',
+                'Customer Phone',
+                'Coupon Code',
+                'Reseller Name',
+                'Reseller Email',
+                'Reseller Phone',
+                'Status',
+            ]);
+
+            foreach ($orders as $order) {
+                $reseller = $order->coupon?->user;
+                $sanitize = static fn (?string $val): string => ($val !== null && preg_match('/^[=+\-@\t\r]/', $val)) ? "'" . $val : (string) $val;
+
+                fputcsv($handle, [
+                    'ORD-' . str_pad($order->id, 4, '0', STR_PAD_LEFT),
+                    $sanitize($order->name),
+                    $sanitize($order->email),
+                    $sanitize($order->phone),
+                    $order->coupon_code,
+                    $sanitize($reseller?->name),
+                    $sanitize($reseller?->email),
+                    $sanitize($reseller?->phone),
+                    $order->status ?? 'processing',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv',
+        ]);
     }
 }

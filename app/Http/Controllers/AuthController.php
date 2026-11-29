@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPasswordResetEmailJob;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,9 +32,21 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (! Auth::user()->is_active) {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => __('Your account has been deactivated.'),
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'));
+            $target = Auth::user()->role === 'admin'
+                ? route('admin.dashboard')
+                : route('reseller.dashboard');
+
+            return redirect()->intended($target);
         }
 
         return back()->withErrors([
@@ -63,23 +76,17 @@ class AuthController extends Controller
     }
 
     /**
-     * Send a password reset link to the given user.
+     * Send a password reset link to the given user via queue.
      */
     public function sendResetLink(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'email' => ['required', 'email'],
         ]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        SendPasswordResetEmailJob::dispatch($validated['email']);
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
-        }
-
-        return back()
-            ->withInput($request->only('email'))
-            ->withErrors(['email' => __($status)]);
+        return back()->with('status', __('If an account exists with that email, a password reset link has been queued.'));
     }
 
     /**

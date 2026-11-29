@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CouponController extends Controller
 {
@@ -29,7 +30,7 @@ class CouponController extends Controller
                 $query->where('status', $status);
             })
             ->latest('id')
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         $users = User::query()
@@ -140,5 +141,49 @@ class CouponController extends Controller
         $count = Coupon::whereIn('id', $validated['ids'])->delete();
 
         return redirect()->route('admin.coupons.index')->with('status', "{$count} coupons deleted successfully.");
+    }
+
+    /**
+     * Export coupons to a CSV file.
+     */
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('status', '');
+
+        $coupons = Coupon::query()
+            ->with('user:id,name,role')
+            ->when($search !== '', fn ($q) => $q->where('code', 'like', "%{$search}%"))
+            ->when(in_array($status, ['active', 'inactive', 'used', 'expired'], true), fn ($q) => $q->where('status', $status))
+            ->latest('id')
+            ->get();
+
+        $filename = 'coupons-' . now()->format('Y-m-d-His') . '.csv';
+
+        return response()->streamDownload(function () use ($coupons) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Coupon Code', 'Status', 'Expiry Date', 'Assigned User']);
+
+            foreach ($coupons as $coupon) {
+                $assignedUser = $coupon->user
+                    ? "{$coupon->user->name} ({$coupon->user->role})"
+                    : 'Unassigned';
+
+                if (preg_match('/^[=+\-@\t\r]/', $assignedUser)) {
+                    $assignedUser = "'" . $assignedUser;
+                }
+
+                fputcsv($handle, [
+                    $coupon->code,
+                    $coupon->status,
+                    $coupon->expires_at?->format('Y-m-d') ?? '',
+                    $assignedUser,
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv',
+        ]);
     }
 }
