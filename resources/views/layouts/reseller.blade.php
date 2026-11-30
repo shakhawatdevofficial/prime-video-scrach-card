@@ -371,6 +371,14 @@
                 </div>
 
                 <div class="top-nav-actions">
+                    <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="icon-btn" title="View Live Website" aria-label="View Live Website" style="text-decoration: none;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                            <path d="M2 12h20" />
+                        </svg>
+                    </a>
+
                     @php
                         $resellerNotifications = auth()->user()->notifications()->latest()->take(6)->get();
                         $resellerUnread = auth()->user()->unreadNotifications()->count();
