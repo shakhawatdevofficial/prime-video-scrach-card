@@ -25,6 +25,13 @@ class SettingController extends Controller
             'site_phone' => Setting::getValue('site_phone', '+880 1748-123456'),
             'site_powered_by' => Setting::getValue('site_powered_by', 'Freelancer Digital Experts Team operate in Bangladesh'),
             'site_copyright' => Setting::getValue('site_copyright', '© 2026 Amazon Primevideo.com All rights reserved.'),
+            'site_title' => Setting::getValue('site_title', 'Coupon Card Platform — Scratch Card Verification'),
+            'seo_description' => Setting::getValue('seo_description', ''),
+            'seo_keywords' => Setting::getValue('seo_keywords', ''),
+            'site_logo' => Setting::getValue('site_logo', ''),
+            'site_favicon' => Setting::getValue('site_favicon', ''),
+            'site_url' => Setting::getValue('site_url', config('app.url')),
+            'invoice_logo' => Setting::getValue('invoice_logo', ''),
         ];
 
         return view('admin.settings.general', compact('settings'));
@@ -40,6 +47,13 @@ class SettingController extends Controller
             'site_phone' => ['required', 'string', 'max:40'],
             'site_powered_by' => ['required', 'string', 'max:255'],
             'site_copyright' => ['required', 'string', 'max:255'],
+            'site_title' => ['required', 'string', 'max:255'],
+            'seo_description' => ['nullable', 'string', 'max:500'],
+            'seo_keywords' => ['nullable', 'string', 'max:255'],
+            'site_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'site_favicon' => ['nullable', 'file', 'mimes:png,ico,svg,jpg,jpeg,webp', 'max:1024'],
+            'site_url' => ['nullable', 'url', 'max:255'],
+            'invoice_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
         ]);
 
         Setting::setValue('notify_order_created_email', $request->boolean('notify_order_created_email') ? '1' : '0');
@@ -51,6 +65,33 @@ class SettingController extends Controller
         Setting::setValue('site_phone', $validated['site_phone']);
         Setting::setValue('site_powered_by', $validated['site_powered_by']);
         Setting::setValue('site_copyright', $validated['site_copyright']);
+        Setting::setValue('site_title', $validated['site_title']);
+        Setting::setValue('seo_description', $validated['seo_description'] ?? '');
+        Setting::setValue('seo_keywords', $validated['seo_keywords'] ?? '');
+        Setting::setValue('site_url', $validated['site_url'] ?? config('app.url'));
+
+        $uploadDir = public_path('uploads/settings');
+        if (! is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        if ($request->hasFile('site_logo')) {
+            $logoName = 'logo-' . time() . '.' . $request->file('site_logo')->getClientOriginalExtension();
+            $request->file('site_logo')->move($uploadDir, $logoName);
+            Setting::setValue('site_logo', 'uploads/settings/' . $logoName);
+        }
+
+        if ($request->hasFile('site_favicon')) {
+            $favName = 'favicon-' . time() . '.' . $request->file('site_favicon')->getClientOriginalExtension();
+            $request->file('site_favicon')->move($uploadDir, $favName);
+            Setting::setValue('site_favicon', 'uploads/settings/' . $favName);
+        }
+
+        if ($request->hasFile('invoice_logo')) {
+            $invLogoName = 'invoice-logo-' . time() . '.' . $request->file('invoice_logo')->getClientOriginalExtension();
+            $request->file('invoice_logo')->move($uploadDir, $invLogoName);
+            Setting::setValue('invoice_logo', 'uploads/settings/' . $invLogoName);
+        }
 
         return back()->with('status', 'General settings updated successfully.');
     }

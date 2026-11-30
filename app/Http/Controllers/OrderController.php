@@ -63,7 +63,7 @@ class OrderController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'phone' => ['required', 'digits:11'],
-            'coupon_code' => ['required', 'digits:11'],
+            'coupon_code' => ['required', 'digits_between:8,12'],
             'status' => ['required', Rule::in(['processing', 'delivered', 'cancelled'])],
         ]);
 

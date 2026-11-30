@@ -474,18 +474,18 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="modal_coupon_code" class="form-label">Coupon Code (11 Digits)</label>
+                    <label for="modal_coupon_code" class="form-label">Coupon Code (8–12 Digits)</label>
                     <input
                         type="text"
                         id="modal_coupon_code"
                         name="coupon_code"
                         class="form-input"
                         list="couponCodesList"
-                        maxlength="11"
-                        minlength="11"
-                        pattern="\d{11}"
+                        maxlength="12"
+                        minlength="8"
+                        pattern="\d{8,12}"
                         inputmode="numeric"
-                        placeholder="Enter or select 11-digit code"
+                        placeholder="Enter or select 8–12 digit code"
                         required
                     >
                     <datalist id="couponCodesList">
@@ -563,7 +563,7 @@
 
             if (couponInput) {
                 couponInput.addEventListener('input', function () {
-                    this.value = this.value.replace(/\D/g, '').slice(0, 11);
+                    this.value = this.value.replace(/\D/g, '').slice(0, 12);
                 });
             }
 

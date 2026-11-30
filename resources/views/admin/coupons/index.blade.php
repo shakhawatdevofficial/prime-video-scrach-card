@@ -375,6 +375,8 @@
     .modal-card {
         width: 100%;
         max-width: 440px;
+        max-height: 90dvh;
+        overflow-y: auto;
         background-color: var(--color-surface-card);
         border: 1px solid var(--color-hairline);
         border-radius: 16px;
@@ -677,20 +679,27 @@
                 <input type="hidden" name="_method" id="couponFormMethod" value="POST">
 
                 <div class="form-group">
-                    <label for="modal_code" class="form-label">Coupon Code (Exact 11 Digits)</label>
+                    <label for="modal_code" class="form-label">Coupon Code (8–12 Digits)</label>
                     <div class="input-with-btn">
                         <input
                             type="text"
                             id="modal_code"
                             name="code"
                             class="form-input"
-                            maxlength="11"
-                            minlength="11"
-                            pattern="\d{11}"
+                            maxlength="12"
+                            minlength="8"
+                            pattern="\d{8,12}"
                             inputmode="numeric"
-                            placeholder="11-digit number"
+                            placeholder="8 to 12-digit number"
                             required
                         >
+                        <select id="singleCodeLength" class="form-input" style="width: 82px; flex-shrink: 0;">
+                            <option value="8">8d</option>
+                            <option value="9">9d</option>
+                            <option value="10">10d</option>
+                            <option value="11" selected>11d</option>
+                            <option value="12">12d</option>
+                        </select>
                         <button type="button" class="btn-secondary" id="generateCodeBtn" style="height: 42px; white-space: nowrap;">Generate</button>
                     </div>
                 </div>
@@ -752,6 +761,17 @@
                         value="10"
                         required
                     >
+                </div>
+
+                <div class="form-group">
+                    <label for="bulk_code_length" class="form-label">Coupon Code Length (Digits)</label>
+                    <select id="bulk_code_length" name="code_length" class="form-input" required>
+                        <option value="8">8 Digits</option>
+                        <option value="9">9 Digits</option>
+                        <option value="10">10 Digits</option>
+                        <option value="11" selected>11 Digits</option>
+                        <option value="12">12 Digits</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -884,16 +904,17 @@
                 });
             });
 
-            // Restrict coupon code input to digits only
+            // Restrict coupon code input to digits only (8-12)
             if (codeInput) {
                 codeInput.addEventListener('input', function () {
-                    this.value = this.value.replace(/\D/g, '').slice(0, 11);
+                    this.value = this.value.replace(/\D/g, '').slice(0, 12);
                 });
             }
 
             document.getElementById('generateCodeBtn').addEventListener('click', function () {
+                const len = parseInt(document.getElementById('singleCodeLength').value || '11', 10);
                 let code = '';
-                for (let i = 0; i < 11; i++) {
+                for (let i = 0; i < len; i++) {
                     code += Math.floor(Math.random() * 10);
                 }
                 codeInput.value = code;

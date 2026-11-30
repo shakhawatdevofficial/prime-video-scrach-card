@@ -126,7 +126,7 @@
             <div class="alert-success">{{ session('status') }}</div>
         @endif
 
-        <form action="{{ route('admin.settings.general.update') }}" method="POST">
+        <form action="{{ route('admin.settings.general.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -198,6 +198,52 @@
             <div style="margin-bottom: 14px;">
                 <label for="site_copyright" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Copyright Text</label>
                 <input type="text" id="site_copyright" name="site_copyright" value="{{ old('site_copyright', $settings['site_copyright']) }}" required style="width: 100%; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); font-size: 14px; outline: none;">
+            </div>
+
+            <div class="group-title">Branding &amp; SEO Settings</div>
+
+            <div style="margin-bottom: 14px;">
+                <label for="site_title" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Website Title</label>
+                <input type="text" id="site_title" name="site_title" value="{{ old('site_title', $settings['site_title']) }}" required style="width: 100%; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); font-size: 14px; outline: none;">
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label for="seo_description" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">SEO Meta Description</label>
+                <textarea id="seo_description" name="seo_description" rows="2" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); font-size: 13px; outline: none;">{{ old('seo_description', $settings['seo_description']) }}</textarea>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label for="seo_keywords" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">SEO Meta Keywords</label>
+                <input type="text" id="seo_keywords" name="seo_keywords" value="{{ old('seo_keywords', $settings['seo_keywords']) }}" placeholder="prime video, coupon, gift card" style="width: 100%; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); font-size: 14px; outline: none;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+                <div>
+                    <label for="site_logo" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Website Logo</label>
+                    <input type="file" id="site_logo" name="site_logo" accept="image/*" style="width: 100%; font-size: 12px; color: var(--color-muted);">
+                    @if (!empty($settings['site_logo']))
+                        <img src="{{ asset($settings['site_logo']) }}" alt="Logo" style="margin-top: 8px; max-height: 36px; border-radius: 6px;">
+                    @endif
+                </div>
+                <div>
+                    <label for="site_favicon" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Favicon</label>
+                    <input type="file" id="site_favicon" name="site_favicon" accept="image/*,.ico" style="width: 100%; font-size: 12px; color: var(--color-muted);">
+                    @if (!empty($settings['site_favicon']))
+                        <img src="{{ asset($settings['site_favicon']) }}" alt="Favicon" style="margin-top: 8px; max-height: 28px; border-radius: 6px;">
+                    @endif
+                </div>
+                <div>
+                    <label for="invoice_logo" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Invoice Logo</label>
+                    <input type="file" id="invoice_logo" name="invoice_logo" accept="image/*" style="width: 100%; font-size: 12px; color: var(--color-muted);">
+                    @if (!empty($settings['invoice_logo']))
+                        <img src="{{ asset($settings['invoice_logo']) }}" alt="Invoice Logo" style="margin-top: 8px; max-height: 36px; border-radius: 6px;">
+                    @endif
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label for="site_url" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Website URL (Shown on Invoice)</label>
+                <input type="url" id="site_url" name="site_url" value="{{ old('site_url', $settings['site_url']) }}" placeholder="https://primevideo.cards" style="width: 100%; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); font-size: 14px; outline: none;">
             </div>
 
             <button type="submit" class="btn-save">Save General Settings</button>

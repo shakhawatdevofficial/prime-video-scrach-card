@@ -30,7 +30,7 @@ class HomeController extends Controller
     public function verifyCoupon(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'digits:11'],
+            'code' => ['required', 'digits_between:8,12'],
         ]);
 
         $coupon = Coupon::where('code', $validated['code'])->first();
@@ -75,7 +75,7 @@ class HomeController extends Controller
     public function claimOrder(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'digits:11'],
+            'code' => ['required', 'digits_between:8,12'],
             'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s.\'-]+$/u'],
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'email' => ['required', 'email', 'max:255'],

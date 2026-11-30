@@ -13,7 +13,7 @@
                     <tr>
                         <td style="padding: 28px 28px 20px; text-align: center;">
                             <div style="display: inline-block; background-color: #2e3035; color: #00b24b; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;">
-                                GIFT ACCESS
+                                COUPON CARD PLATFORM
                             </div>
                             <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #f0f2f5;">
                                 Reset Your Password

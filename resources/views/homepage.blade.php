@@ -1,9 +1,25 @@
+@php
+    $siteTitle = \App\Models\Setting::getValue('site_title', 'Coupon Card Platform — Scratch Card Verification');
+    $seoDescription = \App\Models\Setting::getValue('seo_description', '');
+    $seoKeywords = \App\Models\Setting::getValue('seo_keywords', '');
+    $siteLogo = \App\Models\Setting::getValue('site_logo', '');
+    $siteFavicon = \App\Models\Setting::getValue('site_favicon', '');
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scratch Card Verification</title>
+    <title>{{ $siteTitle }}</title>
+    @if ($seoDescription !== '')
+        <meta name="description" content="{{ $seoDescription }}">
+    @endif
+    @if ($seoKeywords !== '')
+        <meta name="keywords" content="{{ $seoKeywords }}">
+    @endif
+    @if ($siteFavicon !== '')
+        <link rel="icon" href="{{ asset($siteFavicon) }}">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -651,16 +667,21 @@
         <section class="hero-section">
             <div class="card-container">
                 <div class="verification-card">
-                <div class="icon-badge">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f0f2f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-                        <path d="M9 12l2-2m0 4l4-4m-1 4l2-2" stroke="#00b24b" stroke-width="2" />
-                    </svg>
+                <div style="margin: 0 auto 18px; display: flex; justify-content: center; align-items: center;">
+                    @if ($siteLogo !== '')
+                        <img src="{{ asset($siteLogo) }}" alt="{{ $siteTitle }}" style="max-height: 36px; width: auto; display: block;">
+                    @else
+                        <svg width="110" height="30" viewBox="0 0 110 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Prime Video">
+                            <text x="4" y="19" fill="#f0f2f5" font-family="Inter, sans-serif" font-size="16" font-weight="800" letter-spacing="-0.02em">prime video</text>
+                            <path d="M18 24.5C36 30 62 30 84 23.5" stroke="#00a8e1" stroke-width="2.4" stroke-linecap="round"/>
+                            <path d="M80 21.5L85.5 23.2L82.5 27.5" stroke="#00a8e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    @endif
                 </div>
 
                 <p class="eyebrow">REDEEM YOUR GIFT</p>
                 <h1 class="card-heading">Scratch Card Verification</h1>
-                <p class="card-subtitle">Enter the 11-digit code printed under your scratch card.</p>
+                <p class="card-subtitle">Enter code printed under your scratch card.</p>
 
                 <form id="verifyForm" class="code-form">
                     @csrf
@@ -670,9 +691,9 @@
                             id="scratch_code"
                             name="code"
                             class="code-input"
-                            placeholder="Enter 11-digit code"
-                            maxlength="11"
-                            minlength="11"
+                            placeholder="Enter 8–12 digit code"
+                            maxlength="12"
+                            minlength="8"
                             inputmode="numeric"
                             autocomplete="off"
                             required
@@ -787,7 +808,7 @@
 
             if (codeInput) {
                 codeInput.addEventListener('input', function () {
-                    this.value = this.value.replace(/\D/g, '').slice(0, 11);
+                    this.value = this.value.replace(/\D/g, '').slice(0, 12);
                 });
             }
 

@@ -37,6 +37,29 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #383b42 #141415;
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #141415;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background-color: #383b42;
+            border-radius: 999px;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background-color: #4b5563;
+        }
+
         .admin-shell {
             display: flex;
             min-height: 100dvh;
@@ -416,9 +439,9 @@
         <!-- Left Sidebar -->
         <aside class="sidebar" id="adminSidebar">
             <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
-                <div class="brand-logo">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                <div class="brand-logo" style="background-color: #00a8e1;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
                     </svg>
                 </div>
                 <span class="brand-text">Admin Console</span>

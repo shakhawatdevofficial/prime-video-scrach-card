@@ -381,8 +381,8 @@
                     <input type="text" id="edit_phone" name="phone" class="form-input" value="{{ $order->phone }}" placeholder="01712345678" maxlength="11" minlength="11" pattern="\d{11}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" required>
                 </div>
                 <div class="form-group">
-                    <label for="edit_coupon_code" class="form-label">Coupon Code (11 Digits)</label>
-                    <input type="text" id="edit_coupon_code" name="coupon_code" class="form-input" value="{{ $order->coupon_code }}" maxlength="11" minlength="11" pattern="\d{11}" required>
+                    <label for="edit_coupon_code" class="form-label">Coupon Code (8–12 Digits)</label>
+                    <input type="text" id="edit_coupon_code" name="coupon_code" class="form-input" value="{{ $order->coupon_code }}" maxlength="12" minlength="8" pattern="\d{8,12}" required>
                 </div>
                 <div class="form-group">
                     <label for="edit_status" class="form-label">Order Status</label>

@@ -53,7 +53,7 @@ class CouponController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'digits:11', 'unique:coupons,code'],
+            'code' => ['required', 'digits_between:8,12', 'unique:coupons,code'],
             'expires_at' => ['nullable', 'date'],
             'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
             'user_id' => ['required', 'exists:users,id'],
@@ -70,7 +70,7 @@ class CouponController extends Controller
     public function update(Request $request, Coupon $coupon): RedirectResponse
     {
         $validated = $request->validate([
-            'code' => ['required', 'digits:11', Rule::unique('coupons', 'code')->ignore($coupon->id)],
+            'code' => ['required', 'digits_between:8,12', Rule::unique('coupons', 'code')->ignore($coupon->id)],
             'expires_at' => ['nullable', 'date'],
             'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
             'user_id' => ['required', 'exists:users,id'],
@@ -88,6 +88,7 @@ class CouponController extends Controller
     {
         $validated = $request->validate([
             'amount' => ['required', 'integer', 'min:1', 'max:500'],
+            'code_length' => ['required', 'integer', 'min:8', 'max:12'],
             'expires_at' => ['nullable', 'date'],
             'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
             'user_id' => ['required', 'exists:users,id'],
@@ -124,9 +125,11 @@ class CouponController extends Controller
 
             $records = [];
             $generated = [];
+            $codeLength = (int) $validated['code_length'];
+            $maxNum = (int) str_repeat('9', $codeLength);
 
             while (count($records) < $amount) {
-                $code = str_pad((string) random_int(0, 99999999999), 11, '0', STR_PAD_LEFT);
+                $code = str_pad((string) random_int(0, $maxNum), $codeLength, '0', STR_PAD_LEFT);
 
                 if (isset($generated[$code]) || Coupon::where('code', $code)->exists()) {
                     continue;

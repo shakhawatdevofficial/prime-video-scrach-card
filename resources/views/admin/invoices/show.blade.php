@@ -33,20 +33,32 @@
     </div>
 
     <div class="panel-card">
+        @php
+            $invLogo = \App\Models\Setting::getValue('invoice_logo') ?: \App\Models\Setting::getValue('site_logo');
+            $siteUrl = \App\Models\Setting::getValue('site_url', config('app.url'));
+            $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=84x84&data=' . urlencode(url()->current());
+        @endphp
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
             <div>
-                <h2 style="font-size: 22px; font-weight: 800;">{{ $invoice->invoice_number }}</h2>
-                <p style="font-size: 13px; color: var(--color-muted);">Issued: {{ $invoice->created_at?->format('Y-m-d') }}</p>
+                @if ($invLogo)
+                    <img src="{{ asset($invLogo) }}" alt="Logo" style="max-height: 48px; width: auto; margin-bottom: 6px; display: block;">
+                @endif
+                <p style="font-size: 12px; color: var(--color-muted);">{{ $siteUrl }}</p>
             </div>
-            <div style="text-align: right;">
-                <div style="font-size: 12px; color: var(--color-muted);">Status</div>
-                <div style="font-size: 16px; font-weight: 800; color: {{ $invoice->status === 'paid' ? '#4ade80' : '#fbbf24' }};">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <img src="{{ $qrUrl }}" alt="Invoice QR Code" width="76" height="76" style="border-radius: 8px; background: #fff; padding: 4px;">
+                <div style="font-size: 13px; font-weight: 800; color: {{ $invoice->status === 'paid' ? '#4ade80' : '#fbbf24' }};">
                     {{ strtoupper($invoice->status) }}
                 </div>
             </div>
         </div>
 
         <div class="inv-grid">
+            <div>
+                <div class="inv-label">Invoice Number</div>
+                <div class="inv-val" style="font-size: 18px;">{{ $invoice->invoice_number }}</div>
+                <div style="font-size: 12px; color: var(--color-muted); margin-top: 2px;">Issued: {{ $invoice->created_at?->format('Y-m-d') }}</div>
+            </div>
             <div>
                 <div class="inv-label">Reseller</div>
                 <div class="inv-val">{{ $invoice->reseller?->name }}</div>
