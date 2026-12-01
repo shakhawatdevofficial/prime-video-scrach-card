@@ -66,7 +66,7 @@ php artisan optimize</div>
             <h2 class="doc-title">4. Required cPanel Cron Jobs</h2>
             <p class="doc-text">Go to <strong>cPanel &rarr; Cron Jobs</strong> and add these two cron jobs (replace <code>/home/USER/public_html</code> with your actual project path):</p>
 
-            <p class="doc-text" style="margin-top: 10px;"><strong>A. Laravel Scheduler</strong> (Runs daily <code>coupons:expire</code> to mark expired coupons):</p>
+            <p class="doc-text" style="margin-top: 10px;"><strong>A. Laravel Scheduler</strong> (Runs daily <code>coupons:expire</code> &amp; <code>invoices:check-overdue</code>):</p>
             <div class="code-box">* * * * * /usr/local/bin/php /home/USER/public_html/artisan schedule:run >> /dev/null 2>&1</div>
 
             <p class="doc-text" style="margin-top: 14px;"><strong>B. Queue Worker</strong> (Processes background Email &amp; SMS jobs — Order Confirmation, Status Updates, Reseller Credentials, Password Reset):</p>

@@ -8,3 +8,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('coupons:expire')->daily();
+Schedule::command('invoices:check-overdue')->daily();
