@@ -805,11 +805,11 @@
                     </div>
 
                     <div class="form-group" id="bulkCreditDaysGroup">
-                        <label for="bulk_credit_days" class="form-label">Credit Period</label>
-                        <select id="bulk_credit_days" name="credit_days" class="form-input">
-                            <option value="15" selected>15 Days</option>
-                            <option value="30">30 Days</option>
-                        </select>
+                        <label for="bulk_paid_amount" class="form-label" style="margin-bottom: 6px;">Paid Amount (BDT, Optional)</label>
+                        <input type="number" id="bulk_paid_amount" name="paid_amount" class="form-input" min="0" step="0.01" value="0" style="margin-bottom: 14px;">
+
+                        <label for="bulk_credit_days" class="form-label">Credit Period (Days)</label>
+                        <input type="number" id="bulk_credit_days" name="credit_days" class="form-input" min="1" max="255" value="15" placeholder="e.g. 15 or 30">
                     </div>
                 </div>
 

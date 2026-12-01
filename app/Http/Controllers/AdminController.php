@@ -157,4 +157,12 @@ class AdminController extends Controller
 
         return view('admin.statistics', compact('resellers'));
     }
+
+    /**
+     * Display cPanel deployment & cron job documentation.
+     */
+    public function docs(): View
+    {
+        return view('admin.docs');
+    }
 }

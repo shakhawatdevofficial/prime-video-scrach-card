@@ -75,7 +75,8 @@
                         <th>Invoice #</th>
                         <th>Reseller</th>
                         <th>Coupons</th>
-                        <th>Amount</th>
+                        <th>Total</th>
+                        <th>Paid / Due</th>
                         <th>Due Date</th>
                         <th>Status</th>
                         <th style="text-align: right;">Actions</th>
@@ -88,6 +89,10 @@
                             <td>{{ $invoice->reseller?->name ?? '—' }}</td>
                             <td>{{ $invoice->coupon_quantity }}</td>
                             <td style="font-weight: 700;">{{ number_format($invoice->total_amount, 2) }}</td>
+                            <td>
+                                <div style="font-size: 12px; color: #4ade80; font-weight: 600;">Paid: {{ number_format($invoice->paid_amount, 2) }}</div>
+                                <div style="font-size: 12px; color: #fbbf24; font-weight: 600;">Due: {{ number_format($invoice->dueAmount(), 2) }}</div>
+                            </td>
                             <td style="color: {{ $invoice->isOverdue() ? '#f87171' : 'var(--color-muted)' }};">
                                 {{ $invoice->due_date?->format('Y-m-d') ?? '—' }}
                             </td>
@@ -106,9 +111,10 @@
                                             class="btn-primary-sm mark-paid-btn"
                                             data-action="{{ route('admin.invoices.paid', $invoice) }}"
                                             data-number="{{ $invoice->invoice_number }}"
-                                            data-amount="{{ number_format($invoice->total_amount, 2) }}"
+                                            data-due="{{ $invoice->dueAmount() }}"
+                                            data-duedate="{{ $invoice->due_date?->format('Y-m-d') ?? '' }}"
                                         >
-                                            Mark as Paid
+                                            Pay
                                         </button>
                                     @endif
                                     <a href="{{ route('admin.invoices.show', $invoice) }}" class="btn-icon">View / Print</a>
@@ -125,23 +131,33 @@
         </div>
     </div>
 
-    <!-- Mark as Paid Confirmation Modal -->
+    <!-- Record Payment Modal -->
     <div class="modal-backdrop" id="markPaidModal">
         <div class="modal-card">
             <div class="modal-header">
-                <h3 class="modal-title">Confirm Payment</h3>
+                <h3 class="modal-title">Record Payment — <span id="paidInvoiceNumber"></span></h3>
                 <button type="button" class="modal-close" id="closeMarkPaidModal">&times;</button>
             </div>
-            <p style="font-size: 13px; color: var(--color-muted); line-height: 1.5;">
-                Mark invoice <strong id="paidInvoiceNumber" style="color: var(--color-ink);"></strong>
-                (Amount: <strong id="paidInvoiceAmount" style="color: var(--color-ink);"></strong>) as <strong style="color: #4ade80;">Paid</strong>?
+            <p style="font-size: 13px; color: var(--color-muted); line-height: 1.5; margin-bottom: 14px;">
+                Remaining Due: <strong id="paidInvoiceAmount" style="color: #fbbf24;"></strong>
             </p>
             <form id="markPaidForm" action="#" method="POST">
                 @csrf
                 @method('PATCH')
+
+                <div style="margin-bottom: 12px;">
+                    <label for="pay_amount" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px;">Pay Amount (BDT)</label>
+                    <input type="number" id="pay_amount" name="pay_amount" min="0.01" step="0.01" required class="search-input" style="width: 100%;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label for="pay_due_date" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px;">Next Due Date (if partial payment)</label>
+                    <input type="date" id="pay_due_date" name="due_date" class="search-input" style="width: 100%;">
+                </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn-secondary" id="cancelMarkPaidModal" style="height: 38px;">Cancel</button>
-                    <button type="submit" class="btn-primary">Yes, Mark as Paid</button>
+                    <button type="submit" class="btn-primary">Confirm Payment</button>
                 </div>
             </form>
         </div>
@@ -153,12 +169,18 @@
             const form = document.getElementById('markPaidForm');
             const numEl = document.getElementById('paidInvoiceNumber');
             const amtEl = document.getElementById('paidInvoiceAmount');
+            const payInput = document.getElementById('pay_amount');
+            const dueDateInput = document.getElementById('pay_due_date');
 
             document.querySelectorAll('.mark-paid-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
+                    const due = parseFloat(this.dataset.due || '0');
                     form.action = this.dataset.action;
                     numEl.textContent = this.dataset.number;
-                    amtEl.textContent = this.dataset.amount;
+                    amtEl.textContent = due.toFixed(2);
+                    payInput.max = due;
+                    payInput.value = due.toFixed(2);
+                    dueDateInput.value = this.dataset.duedate || '';
                     modal.classList.add('open');
                 });
             });

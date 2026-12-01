@@ -72,6 +72,11 @@
             <div>
                 <div class="inv-label">Total Amount</div>
                 <div class="inv-val">{{ number_format($invoice->total_amount, 2) }}</div>
+                <div style="font-size: 12px; color: #4ade80; margin-top: 2px;">Paid: {{ number_format($invoice->paid_amount, 2) }}</div>
+            </div>
+            <div>
+                <div class="inv-label">Due Amount</div>
+                <div class="inv-val" style="color: {{ $invoice->dueAmount() > 0 ? '#fbbf24' : '#4ade80' }};">{{ number_format($invoice->dueAmount(), 2) }}</div>
             </div>
             <div>
                 <div class="inv-label">{{ $invoice->status === 'paid' ? 'Paid At' : 'Due Date' }}</div>

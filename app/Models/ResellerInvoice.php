@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'reseller_id',
     'coupon_quantity',
     'total_amount',
+    'paid_amount',
     'credit_days',
     'due_date',
     'status',
@@ -30,7 +31,16 @@ class ResellerInvoice extends Model
             'due_date' => 'date',
             'paid_at' => 'datetime',
             'total_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Get the remaining due amount.
+     */
+    public function dueAmount(): float
+    {
+        return max(0, (float) $this->total_amount - (float) $this->paid_amount);
     }
 
     /**

@@ -42,7 +42,10 @@ class ResellerController extends Controller
             ->take(5)
             ->get();
 
-        $unpaidAmount = ResellerInvoice::where('reseller_id', $userId)->where('status', 'unpaid')->sum('total_amount');
+        $unpaidAmount = (float) ResellerInvoice::where('reseller_id', $userId)
+            ->where('status', 'unpaid')
+            ->selectRaw('COALESCE(SUM(total_amount - paid_amount), 0) as due')
+            ->value('due');
         $nextDueDate = ResellerInvoice::where('reseller_id', $userId)
             ->where('status', 'unpaid')
             ->whereNotNull('due_date')

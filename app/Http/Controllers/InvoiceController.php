@@ -32,8 +32,10 @@ class InvoiceController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $totalUnpaidAmount = ResellerInvoice::where('status', 'unpaid')->sum('total_amount');
-        $totalPaidAmount = ResellerInvoice::where('status', 'paid')->sum('total_amount');
+        $totalUnpaidAmount = ResellerInvoice::where('status', 'unpaid')
+            ->selectRaw('COALESCE(SUM(total_amount - paid_amount), 0) as due')
+            ->value('due');
+        $totalPaidAmount = ResellerInvoice::sum('paid_amount');
         $overdueCount = ResellerInvoice::where('status', 'unpaid')
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', today())
@@ -60,19 +62,35 @@ class InvoiceController extends Controller
     }
 
     /**
-     * Mark an unpaid invoice as paid.
+     * Record a full or partial payment for an unpaid invoice.
      */
-    public function markAsPaid(ResellerInvoice $invoice): RedirectResponse
+    public function markAsPaid(Request $request, ResellerInvoice $invoice): RedirectResponse
     {
         if ($invoice->status === 'paid') {
             return back()->with('status', "Invoice {$invoice->invoice_number} is already paid.");
         }
 
-        $invoice->update([
-            'status' => 'paid',
-            'paid_at' => now(),
+        $dueAmount = $invoice->dueAmount();
+
+        $validated = $request->validate([
+            'pay_amount' => ['required', 'numeric', 'min:0.01', 'max:' . $dueAmount],
+            'due_date' => ['nullable', 'date'],
         ]);
 
-        return back()->with('status', "Invoice {$invoice->invoice_number} marked as paid.");
+        $newPaid = min((float) $invoice->total_amount, (float) $invoice->paid_amount + (float) $validated['pay_amount']);
+        $isFullyPaid = $newPaid >= (float) $invoice->total_amount;
+
+        $invoice->update([
+            'paid_amount' => $newPaid,
+            'status' => $isFullyPaid ? 'paid' : 'unpaid',
+            'paid_at' => $isFullyPaid ? now() : null,
+            'due_date' => $isFullyPaid ? null : ($validated['due_date'] ?: $invoice->due_date),
+        ]);
+
+        $msg = $isFullyPaid
+            ? "Invoice {$invoice->invoice_number} fully paid."
+            : "Payment of " . number_format((float) $validated['pay_amount'], 2) . " recorded for {$invoice->invoice_number}.";
+
+        return back()->with('status', $msg);
     }
 }

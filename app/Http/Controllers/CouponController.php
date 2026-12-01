@@ -93,8 +93,9 @@ class CouponController extends Controller
             'status' => ['required', Rule::in(['active', 'inactive', 'used', 'expired'])],
             'user_id' => ['required', 'exists:users,id'],
             'total_amount' => ['nullable', 'numeric', 'min:0'],
+            'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_status' => ['nullable', Rule::in(['paid', 'unpaid'])],
-            'credit_days' => ['nullable', Rule::in([0, 15, 30])],
+            'credit_days' => ['nullable', 'integer', 'min:0', 'max:255'],
         ]);
 
         $amount = (int) $validated['amount'];
@@ -105,7 +106,16 @@ class CouponController extends Controller
             $invoiceId = null;
 
             if ($assignedUser && $assignedUser->role === 'reseller') {
+                $totalAmount = (float) ($validated['total_amount'] ?? 0);
                 $paymentStatus = $validated['payment_status'] ?? 'unpaid';
+                $paidAmount = $paymentStatus === 'paid'
+                    ? $totalAmount
+                    : min($totalAmount, (float) ($validated['paid_amount'] ?? 0));
+
+                if ($totalAmount > 0 && $paidAmount >= $totalAmount) {
+                    $paymentStatus = 'paid';
+                }
+
                 $creditDays = $paymentStatus === 'paid' ? 0 : (int) ($validated['credit_days'] ?? 15);
                 $dueDate = $paymentStatus === 'paid' ? null : $now->copy()->addDays($creditDays)->toDateString();
 
@@ -114,7 +124,8 @@ class CouponController extends Controller
                     'invoice_number' => 'INV-' . $nextId,
                     'reseller_id' => $assignedUser->id,
                     'coupon_quantity' => $amount,
-                    'total_amount' => (float) ($validated['total_amount'] ?? 0),
+                    'total_amount' => $totalAmount,
+                    'paid_amount' => $paidAmount,
                     'credit_days' => $creditDays,
                     'due_date' => $dueDate,
                     'status' => $paymentStatus,
